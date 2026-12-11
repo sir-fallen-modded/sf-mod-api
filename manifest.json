@@ -1,0 +1,1024 @@
+{
+  "id": "core",
+  "name": "Sir Fallen Core",
+  "version": "1.0.0",
+  "description": "The loader's half inside the game: the game-script changes every mod shares (converted from the level editor fork), feature flags, the pause menu's Mods pages, leaderboard routing. Always on.",
+  "authors": [
+    "Frogorian"
+  ],
+  "hidden": true,
+  "required": true,
+  "game_builds": [
+    "25522898"
+  ],
+  "converted_from": "3.000.007 (sir-fallen-multiplayer) + level editor fork",
+  "requires": {},
+  "conflicts": [],
+  "autoloads": [
+    {
+      "name": "SFCore",
+      "path": "res://sfmods/core/sf_core.gd",
+      "early": true
+    },
+    {
+      "name": "TASManager",
+      "path": "res://sfmods/core/stubs/tas_manager.gd",
+      "stub": true
+    },
+    {
+      "name": "PracticeMode",
+      "path": "res://sfmods/core/stubs/practice_mode.gd",
+      "stub": true
+    },
+    {
+      "name": "SFUncappedFps",
+      "path": "res://sfmods/core/stubs/uncapped_fps.gd",
+      "stub": true
+    }
+  ],
+  "extensions": [
+    {
+      "target": "res://singletons/steam.gd",
+      "script": "res://sfmods/core/hand/singletons/steam.gd",
+      "manual": true,
+      "overrides": [
+        "find_leaderboard",
+        "request_board",
+        "download_leaderboard",
+        "upload_leaderboard_score",
+        "upload_chained_score"
+      ],
+      "vanilla_methods": [
+        "_add_player",
+        "_auto_pick_or_host",
+        "_award_first",
+        "_bq_next",
+        "_bq_pump",
+        "_check_leaderboard_first",
+        "_connect_multiplayer_signals_once",
+        "_init",
+        "_migrate_become_host",
+        "_migrate_host",
+        "_migrate_rejoin",
+        "_notification",
+        "_on_download_ugc_result",
+        "_on_file_share_result",
+        "_on_file_write_async_complete",
+        "_on_leaderboard_find_result",
+        "_on_leaderboard_score_uploaded",
+        "_on_leaderboard_scores_downloaded",
+        "_on_lobby_created",
+        "_on_lobby_joined",
+        "_on_lobby_match_list",
+        "_on_server_disconnected",
+        "_process",
+        "_ready",
+        "_remove_player",
+        "_steam_ready",
+        "_try_attach_ghost",
+        "auto_online_connect",
+        "await_bq_idle",
+        "bq_busy",
+        "check_phoenix_dlc_install",
+        "check_supporter_dlc_install",
+        "download_ghost",
+        "download_leaderboard",
+        "find_leaderboard",
+        "get_lobby_owner_peer_id",
+        "host_lobby",
+        "join_lobby",
+        "join_private_lobby",
+        "join_public_lobby",
+        "leave_lobby",
+        "requestLobbyList",
+        "request_arcade_board",
+        "request_board",
+        "request_gold_board",
+        "setAchievement",
+        "steam_get_global_stat_int",
+        "steam_get_stat_int",
+        "steam_set_stat_int",
+        "submit_arcade_score",
+        "submit_gold_score",
+        "upload_chained_score",
+        "upload_ghost",
+        "upload_leaderboard_score"
+      ]
+    },
+    {
+      "target": "res://levels/level_base.gd",
+      "replace": "res://levels/level_base.gd",
+      "overrides": [
+        "_input",
+        "_ready",
+        "_process",
+        "prep_reset_time_keep",
+        "set_up_space",
+        "change_scene",
+        "_on_ui_reset_run",
+        "reset_spawn_to_default",
+        "_on_player_respawn",
+        "_on_checkpoint_activate_checkpoint",
+        "_relight_active_checkpoint",
+        "_on_challenge_finish_body_entered",
+        "_on_player_lever"
+      ],
+      "vanilla_methods": [
+        "_close_bonfire",
+        "_input",
+        "_load_music",
+        "_on_challenge_finish_body_entered",
+        "_on_checkpoint_activate_checkpoint",
+        "_on_fireplace_unlock_body_entered",
+        "_on_four_key_switch_door_open",
+        "_on_key_body_entered",
+        "_on_library_unlock_body_entered",
+        "_on_pickups_popup",
+        "_on_player_campfire",
+        "_on_player_close_interactables",
+        "_on_player_leaderboard",
+        "_on_player_lever",
+        "_on_player_respawn",
+        "_on_start_zone_start_timer",
+        "_on_teleport_to_secret_level_body_entered",
+        "_on_toilet_unlock_toilet",
+        "_on_ui_reset_run",
+        "_process",
+        "_race_finish",
+        "_ready",
+        "_relight_active_checkpoint",
+        "_resolve_player",
+        "_reunions_here",
+        "_submit_race_score",
+        "change_scene",
+        "check_demo",
+        "fix_camera_smoothing",
+        "prep_reset_time_keep",
+        "prepare_race_timer",
+        "reset_spawn_to_default",
+        "resume_race_timer",
+        "set_camera_limits",
+        "set_minigame_active",
+        "set_team_checkpoint",
+        "set_up_label",
+        "set_up_mode",
+        "set_up_run",
+        "set_up_space",
+        "set_up_steam",
+        "set_up_timer",
+        "start_timer",
+        "update_score",
+        "update_stats"
+      ]
+    },
+    {
+      "target": "res://levels/level.gd",
+      "replace": "res://levels/level.gd",
+      "overrides": [
+        "_input",
+        "_physics_process",
+        "_process",
+        "set_up_current_run",
+        "save_current_run"
+      ],
+      "vanilla_methods": [
+        "_input",
+        "_on_april_fools_unlock_body_entered",
+        "_on_bananas_body_entered",
+        "_on_changed_sprites",
+        "_on_checkpoint_activate_checkpoint",
+        "_on_daily_drop_timer_timeout",
+        "_on_dlc_finish_body_entered",
+        "_on_dog_house_finish_pet",
+        "_on_end_speech",
+        "_on_enter_space_body_entered",
+        "_on_exit_space_body_entered",
+        "_on_finish_body_entered",
+        "_on_hell_castle_body_entered",
+        "_on_lava_castle_body_entered",
+        "_on_left_heart_check_body_entered",
+        "_on_music_section_0_body_entered",
+        "_on_music_section_10_body_entered",
+        "_on_music_section_11_body_entered",
+        "_on_music_section_12_body_entered",
+        "_on_music_section_13_body_entered",
+        "_on_music_section_14_body_entered",
+        "_on_music_section_15_body_entered",
+        "_on_music_section_16_body_entered",
+        "_on_music_section_17_body_entered",
+        "_on_music_section_18_body_entered",
+        "_on_music_section_19_body_entered",
+        "_on_music_section_1_body_entered",
+        "_on_music_section_20_body_entered",
+        "_on_music_section_2_body_entered",
+        "_on_music_section_3_body_entered",
+        "_on_music_section_4_body_entered",
+        "_on_music_section_5_body_entered",
+        "_on_music_section_7_body_entered",
+        "_on_music_section_8_body_entered",
+        "_on_music_section_9_body_entered",
+        "_on_music_section_mega_manhattan_body_entered",
+        "_on_npc_speech",
+        "_on_observatory_body_entered",
+        "_on_pickups_check_bart",
+        "_on_pickups_check_picnic",
+        "_on_player_bart_area",
+        "_on_player_close_interactables",
+        "_on_player_dlc_lever",
+        "_on_player_dog_house",
+        "_on_player_hidden_lever",
+        "_on_player_knights_monument",
+        "_on_player_leaderboard",
+        "_on_player_lecturn",
+        "_on_player_lever",
+        "_on_player_lower_lever",
+        "_on_player_picnic",
+        "_on_player_upper_lever",
+        "_on_player_wardrobe",
+        "_on_right_heart_check_body_entered",
+        "_on_sand_castle_body_entered",
+        "_on_space_ach_body_entered",
+        "_on_start_zone_start_timer",
+        "_on_steam_sense_dlc_body_entered",
+        "_on_steam_sense_main_body_entered",
+        "_on_sword_in_the_stone_body_entered",
+        "_on_training_body_entered",
+        "_on_ui_reset_run",
+        "_on_un_pause",
+        "_on_up_and_over_body_entered",
+        "_on_well_body_entered",
+        "_on_why_is_here_body_entered",
+        "_on_wolf_tower_body_entered",
+        "_physics_process",
+        "_process",
+        "_ready",
+        "_submit_race_score",
+        "apply_music",
+        "apply_space",
+        "change_camera_limits",
+        "change_music",
+        "check_achievements",
+        "check_blind_unlocks",
+        "check_dlc_achievements",
+        "check_modes",
+        "disable_go",
+        "get_race_spawn",
+        "on_lever",
+        "player_uninteract",
+        "reset_run",
+        "save_current_run",
+        "set_camera_limits",
+        "set_darkness",
+        "set_up_bells",
+        "set_up_current_run",
+        "set_up_daily_drop_sign",
+        "set_up_dlc_door",
+        "set_up_mode",
+        "set_up_starting_music",
+        "set_up_steam",
+        "unlock_campfire",
+        "update_daily_drop_sign",
+        "update_dlc_score",
+        "update_dlc_stats",
+        "update_score",
+        "update_stats"
+      ]
+    },
+    {
+      "target": "res://player/player.gd",
+      "script": "res://sfmods/core/ext/player/player.gd",
+      "overrides": [
+        "_physics_process",
+        "move_state",
+        "sand_state",
+        "get_input_axis",
+        "apply_acceleration",
+        "apply_friction",
+        "jump_check",
+        "jump",
+        "drop_check",
+        "apply_stretch",
+        "apply_squash",
+        "fall_bonus_check",
+        "update_animations",
+        "wall_check",
+        "reset_velocity_check",
+        "wall_slide_state",
+        "wall_jump_check",
+        "apply_wall_slide_gravity",
+        "wall_detach",
+        "slope_check",
+        "slope_state",
+        "_on_steep_slope",
+        "slope_exit",
+        "check_death",
+        "_on_hit_box_area_entered",
+        "_input"
+      ],
+      "vanilla_methods": [
+        "_apply_aura",
+        "_apply_chain_leash",
+        "_input",
+        "_max_leash_overshoot",
+        "_on_air_recovery_detection_area_entered",
+        "_on_drop_timer_timeout",
+        "_on_hit_box_area_entered",
+        "_on_hurt_box_hit",
+        "_on_interaction_detection_area_entered",
+        "_on_interaction_detection_area_exited",
+        "_on_jump_buffer_timer_timeout",
+        "_on_jump_timer_timeout",
+        "_on_steep_slope",
+        "_physics_process",
+        "_process",
+        "_ready",
+        "_setup_name_tag",
+        "_update_own_name_tag",
+        "add_book_death",
+        "add_cannon_death",
+        "add_explosion",
+        "add_lava",
+        "add_particle",
+        "add_spike",
+        "apply_acceleration",
+        "apply_friction",
+        "apply_gravity",
+        "apply_sand_gravity",
+        "apply_space",
+        "apply_squash",
+        "apply_stretch",
+        "apply_wall_slide_gravity",
+        "calculate_stomp_velocity",
+        "change_to_move_state",
+        "change_to_slope",
+        "check_death",
+        "close_interactable",
+        "create_get_up_sound",
+        "create_walk_sound",
+        "credits_roll",
+        "drop_check",
+        "fall_bonus_check",
+        "get_input_axis",
+        "is_moving",
+        "jump",
+        "jump_check",
+        "move_state",
+        "open_arcade_hattie",
+        "open_arcade_ski_free",
+        "open_arcade_space_wars",
+        "open_bart_area",
+        "open_basketball",
+        "open_campfire",
+        "open_cannon_lever_1",
+        "open_cannon_lever_10",
+        "open_cannon_lever_11",
+        "open_cannon_lever_12",
+        "open_cannon_lever_2",
+        "open_cannon_lever_3",
+        "open_cannon_lever_4",
+        "open_cannon_lever_5",
+        "open_cannon_lever_6",
+        "open_cannon_lever_7",
+        "open_cannon_lever_8",
+        "open_cannon_lever_9",
+        "open_color_shop",
+        "open_dlc_lever",
+        "open_dog_house",
+        "open_hidden_lever",
+        "open_knights_monument",
+        "open_leaderboard",
+        "open_lecturn",
+        "open_lever",
+        "open_lower_lever",
+        "open_party_item",
+        "open_picnic",
+        "open_private_portal",
+        "open_race_item",
+        "open_state",
+        "open_teleporter",
+        "open_upper_lever",
+        "open_wardrobe",
+        "pause_state",
+        "paused",
+        "refresh_interactable",
+        "reset_air_recovery_orbs",
+        "reset_velocity_check",
+        "sand_state",
+        "sand_state_enter",
+        "set_color_blind_colors",
+        "set_invincible",
+        "set_start_velocity",
+        "set_texture",
+        "show_sticker",
+        "slope_check",
+        "slope_exit",
+        "slope_state",
+        "start_countdown",
+        "update_animations",
+        "wall_check",
+        "wall_detach",
+        "wall_jump_check",
+        "wall_slide_state"
+      ]
+    },
+    {
+      "target": "res://singletons/utils.gd",
+      "script": "res://sfmods/core/ext/singletons/utils.gd",
+      "overrides": [
+        "set_keybindings"
+      ],
+      "vanilla_methods": [
+        "_dict_from_event",
+        "_event_from_dict",
+        "_migrate_bindings",
+        "_ready",
+        "color_for_index",
+        "dev_mode",
+        "format_time",
+        "ghost_color_for_index",
+        "ghost_local_color",
+        "ghost_online_color",
+        "instantiate_scene_on_world",
+        "make_name_tag",
+        "name_tag_color",
+        "set_keybindings",
+        "set_volume",
+        "supabase_configured",
+        "supabase_headers"
+      ],
+      "autoload": "Utils"
+    },
+    {
+      "target": "res://singletons/stats.gd",
+      "script": "res://sfmods/core/ext/singletons/stats.gd",
+      "overrides": [
+        "save_level_run",
+        "restore_level_run"
+      ],
+      "vanilla_methods": [
+        "_apply_level_meta",
+        "_collect_level_meta",
+        "_maybe_unlock_ballen",
+        "_spend_tokens",
+        "_tokens",
+        "add_basketball_point",
+        "add_chips",
+        "add_gold",
+        "best_medal",
+        "boot_level",
+        "buy_name_color",
+        "buy_sticker_color",
+        "calc_total_dlc_reunions",
+        "calc_total_halloween_bones",
+        "calc_total_reunions",
+        "check_basketball_skin",
+        "check_custom_texture",
+        "chips",
+        "clear_level_run",
+        "clear_portal",
+        "delete_save",
+        "gold",
+        "has_portal",
+        "level_beaten",
+        "level_reunions",
+        "level_run_key",
+        "levels_completed",
+        "name_color_owned",
+        "portal_scene",
+        "remember_level",
+        "reset_run",
+        "restore_level_run",
+        "return_new_save_data",
+        "save_level_run",
+        "set_portal",
+        "spend_gold",
+        "sticker_color_owned",
+        "total_deaths",
+        "use_portal",
+        "validate_name_color"
+      ],
+      "autoload": "Stats"
+    },
+    {
+      "target": "res://singletons/comms.gd",
+      "script": "res://sfmods/core/ext/singletons/comms.gd",
+      "overrides": [
+        "_unhandled_input"
+      ],
+      "vanilla_methods": [
+        "_build",
+        "_close",
+        "_highlight",
+        "_open",
+        "_pick",
+        "_player",
+        "_ready",
+        "_refresh",
+        "_unhandled_input"
+      ],
+      "autoload": "Comms"
+    },
+    {
+      "target": "res://singletons/dev_console.gd",
+      "script": "res://sfmods/core/ext/singletons/dev_console.gd",
+      "overrides": [
+        "_input"
+      ],
+      "vanilla_methods": [
+        "_apply_payload",
+        "_build_ui",
+        "_cmd_arcade",
+        "_cmd_armor",
+        "_cmd_cashin",
+        "_cmd_cashout",
+        "_cmd_chaos",
+        "_cmd_craps",
+        "_cmd_customlevel",
+        "_cmd_ddlive",
+        "_cmd_detour",
+        "_cmd_editor",
+        "_cmd_egg",
+        "_cmd_find",
+        "_cmd_gold",
+        "_cmd_help",
+        "_cmd_joy",
+        "_cmd_list_checkpoints",
+        "_cmd_night",
+        "_cmd_nightdark",
+        "_cmd_nightset",
+        "_cmd_nightstatus",
+        "_cmd_players",
+        "_cmd_reunion",
+        "_cmd_richest",
+        "_cmd_roll",
+        "_cmd_roulette",
+        "_cmd_show",
+        "_cmd_spin",
+        "_cmd_teleport",
+        "_cmd_unlock",
+        "_current_checkpoints",
+        "_dispatch",
+        "_format_dict",
+        "_history_step",
+        "_input",
+        "_level_dict",
+        "_local_player",
+        "_on_casino_richest",
+        "_on_entry_focus_exited",
+        "_on_entry_gui_input",
+        "_on_submit",
+        "_out",
+        "_print_craps",
+        "_process",
+        "_ready",
+        "_refocus_entry",
+        "_resolve_level",
+        "_resolve_peer",
+        "_resolve_unlock",
+        "_slice",
+        "_teleport_player_to",
+        "_toggle",
+        "_tokenize",
+        "receive_remote_report"
+      ],
+      "autoload": "DevConsole"
+    },
+    {
+      "target": "res://items/air_recovery.gd",
+      "script": "res://sfmods/core/ext/items/air_recovery.gd",
+      "overrides": [
+        "_ready",
+        "used",
+        "refresh"
+      ],
+      "vanilla_methods": [
+        "_ready",
+        "refresh",
+        "used"
+      ]
+    },
+    {
+      "target": "res://items/bed.gd",
+      "script": "res://sfmods/core/ext/items/bed.gd",
+      "overrides": [
+        "_ready",
+        "hit"
+      ],
+      "vanilla_methods": [
+        "_on_reset_timer_timeout",
+        "_on_timer_timeout",
+        "_ready",
+        "hit"
+      ]
+    },
+    {
+      "target": "res://items/book.gd",
+      "script": "res://sfmods/core/ext/items/book.gd",
+      "overrides": [
+        "_physics_process"
+      ],
+      "vanilla_methods": [
+        "_apply_constant_force",
+        "_apply_frame",
+        "_on_queue_free_timer_timeout",
+        "_physics_process",
+        "_ready"
+      ]
+    },
+    {
+      "target": "res://items/cannon.gd",
+      "script": "res://sfmods/core/ext/items/cannon.gd",
+      "overrides": [
+        "_ready",
+        "fire_cannon"
+      ],
+      "vanilla_methods": [
+        "_on_timer_timeout",
+        "_ready",
+        "destroy_self",
+        "fire_cannon"
+      ]
+    },
+    {
+      "target": "res://items/cannon_ball.gd",
+      "script": "res://sfmods/core/ext/items/cannon_ball.gd",
+      "overrides": [],
+      "vanilla_methods": [
+        "_ready",
+        "set_cannon_ball_type"
+      ]
+    },
+    {
+      "target": "res://items/challenge_finish.gd",
+      "script": "res://sfmods/core/ext/items/challenge_finish.gd",
+      "overrides": [
+        "_on_body_entered"
+      ],
+      "vanilla_methods": [
+        "_on_body_entered"
+      ]
+    },
+    {
+      "target": "res://items/checkpoint.gd",
+      "script": "res://sfmods/core/ext/items/checkpoint.gd",
+      "overrides": [
+        "activate"
+      ],
+      "vanilla_methods": [
+        "_on_body_entered",
+        "_ready",
+        "activate",
+        "set_sparkle",
+        "set_texture"
+      ]
+    },
+    {
+      "target": "res://items/exploding_lava_block.gd",
+      "script": "res://sfmods/core/ext/items/exploding_lava_block.gd",
+      "overrides": [
+        "_on_player_sense_body_entered",
+        "explode"
+      ],
+      "vanilla_methods": [
+        "_on_player_sense_body_entered",
+        "_ready",
+        "explode"
+      ]
+    },
+    {
+      "target": "res://items/moving_platform.gd",
+      "script": "res://sfmods/core/ext/items/moving_platform.gd",
+      "overrides": [
+        "_ready",
+        "_input",
+        "_physics_process"
+      ],
+      "vanilla_methods": [
+        "_draw",
+        "_input",
+        "_on_player_sense_body_entered",
+        "_on_player_sense_body_exited",
+        "_physics_process",
+        "_process",
+        "_ready",
+        "get_pos",
+        "set_texture"
+      ]
+    },
+    {
+      "target": "res://items/moving_slope_platform.gd",
+      "script": "res://sfmods/core/ext/items/moving_slope_platform.gd",
+      "overrides": [
+        "_ready",
+        "_input",
+        "_physics_process"
+      ],
+      "vanilla_methods": [
+        "_draw",
+        "_input",
+        "_on_player_sense_body_entered",
+        "_on_player_sense_body_exited",
+        "_physics_process",
+        "_process",
+        "_ready",
+        "get_pos",
+        "set_texture"
+      ]
+    },
+    {
+      "target": "res://items/oneway_platform.gd",
+      "script": "res://sfmods/core/ext/items/oneway_platform.gd",
+      "overrides": [
+        "_ready"
+      ],
+      "vanilla_methods": [
+        "_ready"
+      ]
+    },
+    {
+      "target": "res://items/spikes.gd",
+      "script": "res://sfmods/core/ext/items/spikes.gd",
+      "overrides": [
+        "change_sprite"
+      ],
+      "vanilla_methods": [
+        "_ready",
+        "change_sprite",
+        "check_lava"
+      ]
+    },
+    {
+      "target": "res://items/spring.gd",
+      "script": "res://sfmods/core/ext/items/spring.gd",
+      "overrides": [
+        "_ready"
+      ],
+      "vanilla_methods": [
+        "_on_timer_timeout",
+        "_ready",
+        "hit"
+      ]
+    },
+    {
+      "target": "res://items/start_zone.gd",
+      "script": "res://sfmods/core/ext/items/start_zone.gd",
+      "overrides": [
+        "_on_body_exited",
+        "_on_body_entered"
+      ],
+      "vanilla_methods": [
+        "_on_body_entered",
+        "_on_body_exited"
+      ]
+    },
+    {
+      "target": "res://items/time_medallion.gd",
+      "script": "res://sfmods/core/ext/items/time_medallion.gd",
+      "overrides": [
+        "instantiate_scene_on_world"
+      ],
+      "vanilla_methods": [
+        "_on_player_detection_area_body_entered",
+        "instantiate_scene_on_world"
+      ]
+    },
+    {
+      "target": "res://items/well.gd",
+      "script": "res://sfmods/core/ext/items/well.gd",
+      "overrides": [],
+      "vanilla_methods": [
+        "_on_well_ground_body_entered",
+        "_on_well_ground_body_exited"
+      ]
+    },
+    {
+      "target": "res://levels/other_levels/sir_downwell/world.gd",
+      "script": "res://sfmods/core/ext/levels/other_levels/sir_downwell/world.gd",
+      "overrides": [
+        "_process"
+      ],
+      "vanilla_methods": [
+        "_input",
+        "_on_change_room",
+        "_on_level_door_travel_to",
+        "_process",
+        "_ready",
+        "change_scene",
+        "check_open_room_doors",
+        "check_room_doors",
+        "generate_dungeon",
+        "set_up_label",
+        "set_up_mode",
+        "set_up_steam",
+        "summon_enemies"
+      ]
+    },
+    {
+      "target": "res://levels/other_levels/sir_procedural/sir_procedural.gd",
+      "script": "res://sfmods/core/ext/levels/other_levels/sir_procedural/sir_procedural.gd",
+      "overrides": [
+        "_process"
+      ],
+      "vanilla_methods": [
+        "_award_daily_rewards",
+        "_input",
+        "_merge_room_tilemaps",
+        "_on_challenge_finish_body_entered",
+        "_on_checkpoint_activate_checkpoint",
+        "_on_player_close_interactables",
+        "_on_player_leaderboard",
+        "_on_player_respawn",
+        "_on_start_zone_start_timer",
+        "_process",
+        "_ready",
+        "_spawn_is_space",
+        "_update_room_culling",
+        "change_scene",
+        "check_ghost_medallion",
+        "fix_camera_smoothing",
+        "generate_dungeon",
+        "generate_level",
+        "select_music",
+        "set_medal_time_string",
+        "set_up_label",
+        "set_up_mode",
+        "set_up_run",
+        "set_up_seed",
+        "set_up_space",
+        "set_up_steam",
+        "set_up_timer",
+        "start_timer",
+        "update_score",
+        "update_stats"
+      ]
+    },
+    {
+      "target": "res://menus/challenge_finish_menu.gd",
+      "script": "res://sfmods/core/ext/menus/challenge_finish_menu.gd",
+      "overrides": [
+        "_ready",
+        "_on_recieved_results"
+      ],
+      "vanilla_methods": [
+        "_arm_after_grace",
+        "_center_scroll_on",
+        "_input",
+        "_on_hide_menu",
+        "_on_quit_button_pressed",
+        "_on_recieved_results",
+        "_on_restart_button_pressed",
+        "_on_return_button_pressed",
+        "_on_settings_button_pressed",
+        "_ready",
+        "add_score_item",
+        "clear_leaderboard"
+      ]
+    },
+    {
+      "target": "res://menus/leaderboards/leaderboard.gd",
+      "script": "res://sfmods/core/ext/menus/leaderboards/leaderboard.gd",
+      "overrides": [
+        "_ready",
+        "_on_recieved_results",
+        "_modes_available"
+      ],
+      "vanilla_methods": [
+        "_add_spectate_button",
+        "_center_scroll_on",
+        "_chained_board",
+        "_chained_names",
+        "_current_full_suffix",
+        "_current_mode",
+        "_default_chained_count_to_last_race",
+        "_ghosts_playable",
+        "_highlight_tab",
+        "_input",
+        "_load_current",
+        "_mode_suffix_for",
+        "_modes_available",
+        "_on_recieved_results",
+        "_on_spectate_pressed",
+        "_on_visibility_changed",
+        "_on_watch_toggled",
+        "_ready",
+        "_set_chained_count",
+        "_switch_chained",
+        "_switch_mode",
+        "_switch_slopeless_chained",
+        "_update_label",
+        "add_score_item",
+        "clear_leaderboard",
+        "set_up_leaderboard"
+      ]
+    },
+    {
+      "target": "res://menus/neverknow_splash.gd",
+      "script": "res://sfmods/core/ext/menus/neverknow_splash.gd",
+      "overrides": [
+        "start"
+      ],
+      "vanilla_methods": [
+        "_on_easter_egg_button_pressed",
+        "_ready",
+        "check_achievements",
+        "check_april_fools",
+        "check_demo",
+        "check_dlc",
+        "finish",
+        "load_data_from_file",
+        "start"
+      ]
+    },
+    {
+      "target": "res://menus/pause_menu.gd",
+      "script": "res://sfmods/core/ext/menus/pause_menu.gd",
+      "overrides": [
+        "_ready",
+        "change_pause",
+        "_update_multiplayer_buttons"
+      ],
+      "vanilla_methods": [
+        "_build_confirm_popup",
+        "_build_guide",
+        "_current_guide_group",
+        "_do_restart",
+        "_do_set_portal",
+        "_guide_group_done",
+        "_guide_item_done",
+        "_input",
+        "_make_confirm_button",
+        "_on_confirm_cancel",
+        "_on_confirm_ok",
+        "_on_customization_button_pressed",
+        "_on_hide_menu",
+        "_on_leave_multiplayer_button_pressed",
+        "_on_main_menu_button_pressed",
+        "_on_multiplayer_button_pressed",
+        "_on_multiplayer_started",
+        "_on_quit_button_pressed",
+        "_on_restart_button_pressed",
+        "_on_resume_button_pressed",
+        "_on_return_button_pressed",
+        "_on_set_portal_button_pressed",
+        "_on_settings_button_pressed",
+        "_process",
+        "_ready",
+        "_roster_rows",
+        "_show_confirm",
+        "_update_currency_list",
+        "_update_guide",
+        "_update_multiplayer_buttons",
+        "_update_player_list",
+        "_update_return_button",
+        "_update_set_portal_button",
+        "change_pause",
+        "pause",
+        "pause_overlay"
+      ]
+    },
+    {
+      "target": "res://menus/settings_menu.gd",
+      "script": "res://sfmods/core/ext/menus/settings_menu.gd",
+      "overrides": [
+        "_ready"
+      ],
+      "vanilla_methods": [
+        "_first_focusable",
+        "_input",
+        "_on_back_button_pressed",
+        "_on_controller_button_pressed",
+        "_on_credits_button_pressed",
+        "_on_gameplay_button_pressed",
+        "_on_general_button_pressed",
+        "_on_hide_menu",
+        "_on_keyboard_button_pressed",
+        "_on_multiplayer_button_pressed",
+        "_on_sounds_button_pressed",
+        "_on_tutorial_button_pressed",
+        "_open_page",
+        "_ready",
+        "_wire_tab_focus",
+        "open"
+      ]
+    },
+    {
+      "target": "res://menus/settings_page.gd",
+      "script": "res://sfmods/core/ext/menus/settings_page.gd",
+      "overrides": [],
+      "vanilla_methods": [
+        "_apply",
+        "_build",
+        "_build_row",
+        "_input",
+        "_on_back",
+        "_ready",
+        "_specs",
+        "_title",
+        "_wire_focus",
+        "first_control",
+        "focus"
+      ]
+    }
+  ],
+  "flags": {}
+}
