@@ -8,8 +8,9 @@
 extends "res://singletons/dev_console.gd"
 
 func _input(event: InputEvent) -> void :
-	# Core: with the Practice mod on, ` belongs to PracticeMode; otherwise the game's own console.
-	if not SFCore.flag("practice_keys"):
+	# Core: a mod that claimed "dev_console_key" (Practice: the ` key) owns it;
+	# otherwise the game's own console.
+	if SFCore.claim_owner("dev_console_key") == "":
 		super(event)
 		return
 	# CUSTOM BUILD: the ` toggle is disabled -- that key belongs to PracticeMode

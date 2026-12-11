@@ -90,7 +90,7 @@ func restore_level_run(level) -> bool:
 	# saved entry is left untouched rather than erased, so the real run is still
 	# there when TAS is switched off (LevelBase also stops writing it while TAS
 	# is enabled).
-	if TASManager.enabled:
+	if SFCore.input_active():
 		return false
 
 	var d = save_data.get("level_runs", {}).get(key, null)

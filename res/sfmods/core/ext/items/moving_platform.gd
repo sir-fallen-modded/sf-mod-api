@@ -34,18 +34,18 @@ func _ready():
 		if cs2 is CollisionShape2D:
 			cs2.rotation = PI
 	set_texture()
-	# Core: unlocked from the start only with the Unlock Everything mod.
-	reset_unlocked = true if SFCore.flag("reset_unlocked") else stats.calc_total_reunions() > 0
+	# Core: the game's rule. Unlock Everything adds its own link that unlocks it.
+	reset_unlocked = stats.calc_total_reunions() > 0
 	add_to_group("tas_moving_platform")
 
 func _input(event):
-	if TASManager.enabled:
+	if SFCore.input_active():
 		return
 	if (event.is_action("reset_platforms") || event.is_action("controller_reset_platforms")) and movable and reset_unlocked:
 		time = 0.0
 
 func _physics_process(delta):
-	if TASManager.enabled and movable and TASManager.get_pressed(TASInputRecord.Actions.RESET_PLATFORMS):
+	if SFCore.input_active() and movable and SFCore.action_just_pressed("reset_platforms"):
 		time = 0.0
 	# CUSTOM BUILD: le_reverse (level editor) runs the loop the other way.
 	time = fposmod(time + (-1.0 if _le_reverse else 1.0) * delta / phase_time, 1.0)

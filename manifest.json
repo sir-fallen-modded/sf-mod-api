@@ -1,19 +1,35 @@
 {
+  "manifest": 2,
   "id": "core",
   "name": "Sir Fallen Core",
   "version": "1.0.0",
-  "description": "The loader's half inside the game: the game-script changes every mod shares (converted from the level editor fork), feature flags, the pause menu's Mods pages, leaderboard routing. Always on.",
+  "type": "code",
+  "description": "The loader's half inside the game: the SF API every mod uses (events, input, the player tick, modes, pause buttons, settings rows), the game-script changes every mod shares (converted from the level editor fork), the Bhop Fix (always on), the paid-DLC guard, the pause menu's Mods pages and leaderboard routing. Always on.",
   "authors": [
     "Frogorian"
   ],
+  "licence": "MIT",
+  "source": "https://github.com/sir-fallen-mods/core",
+  "sf_api": 2,
   "hidden": true,
   "required": true,
   "game_builds": [
     "25522898"
   ],
-  "converted_from": "3.000.007 (sir-fallen-multiplayer) + level editor fork",
   "requires": {},
   "conflicts": [],
+  "load_after": [],
+  "load_before": [],
+  "protected": [
+    "res://player/player.gd:jump_check",
+    "res://player/player.gd:_apply_jump_release_cut"
+  ],
+  "help": {
+    "about": [
+      "Sir Fallen Core is always on. It is what every mod is built on.",
+      "The Bhop Fix is built in: a quick tap of jump always gives a short jump, even when the press and release land in the same frame."
+    ]
+  },
   "autoloads": [
     {
       "name": "SFCore",
@@ -176,6 +192,7 @@
       "replace": "res://levels/level.gd",
       "overrides": [
         "_input",
+        "_ready",
         "_physics_process",
         "_process",
         "set_up_current_run",
@@ -1019,6 +1036,5 @@
         "focus"
       ]
     }
-  ],
-  "flags": {}
+  ]
 }

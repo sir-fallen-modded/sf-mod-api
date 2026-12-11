@@ -1,29 +1,73 @@
 extends Node
 ## Sir Fallen Core -- autoloaded as SFCore, right after SFBoot and before the
-## game's own autoloads. The game scripts Core extends, and the feature mods,
-## ask it what is on:
+## game's own autoloads. This is the SF API (sf_api 2, SPEC.md section 3): the
+## one place mods and Core's own game-script changes talk to each other.
 ##
-##   SFCore.flag("bhop_fix")            a feature flag some active mod set
-##   SFCore.has_mod("tas")              is a mod on
-##   SFCore.active_mods()               the manifests of the mods that are on (the pause menu's Mods pages list them)
-##   SFCore.run_assisted()              TAS, practice or dev mode used since this level loaded
-##   SFCore.register_board_provider(p)  take leaderboards away from Steam (p.claims(board))
-##   SFCore.persona_name(id)            a name for a leaderboard row (other servers' rows too)
-##   SFCore.add_settings(page, obj, specs)  rows a mod adds to a settings page (see below)
+## How a mod uses it: from its own autoload's _ready(), register what it does.
+## Every registration takes the mod's id first, so the loader report can say
+## who registered what. Providers are asked highest priority first; ties go by
+## load order. Signals fire in connection order (= load order).
 ##
-## Nothing in here writes to Steam. The bootstrap's gate stops Steam writes
-## whatever any mod does above it.
+##   mods      has_mod, active_mods, mod_config, server_url, edition, flag,
+##             claim_owner, reserved_actions
+##   events    scene_changed, save_ready, level_loaded, player_respawned,
+##             before_player_tick, after_player_tick, pause_menu_opened,
+##             hud_visibility_changed, exclusive_changed, stop_modes_requested
+##   input     register_input_provider (TAS); input_active, keyboard_locked,
+##             action_down, action_just_pressed, action_just_released, axis,
+##             suppress_visual_tweens, run_save_allowed
+##   tick      set_player_tick_owner (Uncapped FPS); tick_mult, render_save_threshold
+##   modes     register_mode (TAS, Practice); run_assisted, modes_own_keyboard, stop_modes
+##   UI        add_settings, add_pause_button, register_respawn_handler, hud_hidden,
+##             begin_exclusive / end_exclusive / exclusive_owner
+##   boards    register_board_provider, claim_local_boards, register_name,
+##             persona_name, my_steam_id
+##
+## Always on, whatever mods do: the paid-DLC guard (guard_paid_dlc). Nothing in
+## here writes to Steam; the loader's gate stops Steam writes anyway.
 
 const VERSION := "1.0.0"
+## The SF API level. Matches sf_api in Core's manifest; a mod needing more is refused.
+const API := 2
+## Mods written for sf_api 1 (the friends test) are bridged by this file.
+const V1_BRIDGE := "res://sfmods/core/v1_bridge.gd"
+## Paid DLC (SPEC 3.7). The gold armour is the Supporter DLC's (the game's
+## neverknow_splash.check_dlc). Whether to guard it is still a question for
+## Frogorian: set this to false to leave it alone.
+const GUARD_GOLD_ARMOUR := true
+
+signal scene_changed(scene: Node)
+signal save_ready()
+signal level_loaded(level: Node)
+signal player_respawned(level: Node, player: Node)
+signal before_player_tick(player: Node, delta: float)
+signal after_player_tick(player: Node, delta: float)
+signal pause_menu_opened(menu: Node)
+signal hud_visibility_changed(hidden: bool)
+signal exclusive_changed(mod_id: String)
+signal stop_modes_requested()
 
 var _boot: Object = null
 var _flags := {}
 var _mods := {}          # id -> manifest (Dictionary)
+var _mod_list: Array = []    # manifests in load order: code mods, then packs
+var _order := {}         # id -> place in the load order
 var _configs := {}       # id -> per-mod settings from the manager
+var _claims := {}        # claim name -> mod id
+var _reserved: Array = []
+var _edition := "next"
+var _server := ""
 var _names := {}         # int id -> display name
 var _providers: Array = []
 var _assisted := false
 var _assist_scene := 0
+var _save_ready_sent := false
+var _registrations := {}     # mod id -> [hook names]
+var _warnings: Array = []
+var _reported := false
+var _report_queued := false
+var _seq := 0
+var _v1_bridge = null     # kept alive: its pause buttons call into it
 
 
 func _init() -> void:
@@ -32,8 +76,23 @@ func _init() -> void:
 	if _boot != null:
 		_flags = _boot.get("flags")
 		for m in _boot.get("mods"):
-			_mods[str(m.get("id", ""))] = m
+			var mid := str(m.get("id", ""))
+			_order[mid] = _mod_list.size()
+			_mods[mid] = m
+			_mod_list.append(m)
 		_configs = _boot.get("configs")
+		var c = _boot.get("claims")
+		if c is Dictionary:
+			_claims = c
+		var r = _boot.get("reserved_actions")
+		if r is Array:
+			_reserved = r
+		var e = _boot.get("edition")
+		if e != null:
+			_edition = str(e)
+		var su = _boot.get("server_url")
+		if su != null:
+			_server = str(su)
 
 
 func _ready() -> void:
@@ -51,10 +110,21 @@ func _after_autoloads() -> void:
 	var utils = get_node_or_null("/root/Utils")
 	if utils != null and "always_online" in utils:
 		utils.always_online = false
+	# Mods made for sf_api 1 don't register anything: Core does it for them.
+	var needs_bridge := false
+	for m in _mod_list:
+		if int(m.get("manifest", 1)) < 2 and str(m.get("type", "code")) == "code" and str(m.get("id", "")) != "core":
+			needs_bridge = true
+	if needs_bridge and ResourceLoader.exists(V1_BRIDGE):
+		var b = load(V1_BRIDGE)
+		if b != null and b.can_instantiate():
+			_v1_bridge = b.new()
+			_v1_bridge.install(self)
 
 
-# --- flags and mods -----------------------------------------------------------
+# --- mods and config (3.1) ------------------------------------------------------
 
+## Only "hud_toggle" can be true (the manifest's flags are a closed set).
 func flag(flag_name: String) -> bool:
 	return bool(_flags.get(flag_name, false))
 
@@ -63,8 +133,9 @@ func has_mod(mod_id: String) -> bool:
 	return _mods.has(mod_id)
 
 
+## Manifests in load order: code mods, then resource packs (highest first).
 func active_mods() -> Array:
-	return _mods.values()
+	return _mod_list.duplicate()
 
 
 func mod_config(mod_id: String) -> Dictionary:
@@ -72,7 +143,282 @@ func mod_config(mod_id: String) -> Dictionary:
 	return c if c is Dictionary else {}
 
 
-# --- settings rows from mods -------------------------------------------------
+## The level/mod server the manager uses ("" = offline).
+func server_url() -> String:
+	return _server
+
+
+## "next" (the workspace build) or "live".
+func edition() -> String:
+	return _edition
+
+
+## The mod that claimed an exclusive thing ("player_tick", "dev_console_key"), or "".
+func claim_owner(claim: String) -> String:
+	return str(_claims.get(claim, ""))
+
+
+## Game actions whose keys mods freed for their own hotkeys (Core's Utils link
+## erases their key events after every bind pass).
+func reserved_actions() -> Array:
+	return _reserved.duplicate()
+
+
+# --- registrations: bookkeeping ---------------------------------------------------
+
+func _load_index(mod_id: String) -> int:
+	return int(_order.get(mod_id, 1000000))
+
+
+func _add_sorted(list: Array, entry: Dictionary) -> void:
+	entry["load"] = _load_index(str(entry["mod"]))
+	entry["seq"] = _seq
+	_seq += 1
+	list.append(entry)
+	list.sort_custom(_by_priority)
+
+
+func _by_priority(a: Dictionary, b: Dictionary) -> bool:
+	if a["priority"] != b["priority"]:
+		return a["priority"] > b["priority"]
+	if a["load"] != b["load"]:
+		return a["load"] < b["load"]
+	return a["seq"] < b["seq"]
+
+
+## Records that a mod registered a hook (for sf_report.json "registrations").
+## A v2 mod that registers a hook its manifest's "hooks" doesn't list gets a warning.
+func note_hook(mod_id: String, hook: String) -> void:
+	var list: Array = _registrations.get(mod_id, [])
+	if not list.has(hook):
+		list.append(hook)
+	_registrations[mod_id] = list
+	var man = _mods.get(mod_id)
+	if man == null:
+		_warn("%s registered %s but isn't an active mod" % [mod_id, hook])
+	elif int(man.get("manifest", 1)) >= 2:
+		var hooks = man.get("hooks", [])
+		if not (hooks is Array) or not hooks.has(hook):
+			_warn("%s registered %s, which its manifest's hooks don't list" % [mod_id, hook])
+	_queue_report()
+
+
+## Truthiness of a mod's answer (null and false are no).
+func _yes(v) -> bool:
+	if v:
+		return true
+	return false
+
+
+func _warn(text: String) -> void:
+	if not _warnings.has(text):
+		_warnings.append(text)
+		push_warning("[SFCore] " + text)
+	_queue_report()
+
+
+# --- player input (3.3): the TAS --------------------------------------------------
+# Provider methods: input_active(), input_locks_keyboard(), action_down(a),
+# action_just_pressed(a), action_just_released(a), axis(neg, pos), and optional
+# suppress_visual_tweens(). An answer of null means "ask the next one".
+
+var _input_providers: Array = []
+
+
+func register_input_provider(mod_id: String, provider: Object, priority: int = 0) -> void:
+	if provider == null:
+		return
+	_add_sorted(_input_providers, {"mod": mod_id, "obj": provider, "priority": priority})
+	note_hook(mod_id, "input_provider")
+
+
+## Providers driving the player now, in the order they are asked.
+func _active_providers() -> Array:
+	var out := []
+	for e in _input_providers:
+		var p = e["obj"]
+		if is_instance_valid(p) and _yes(p.input_active()):
+			out.append(p)
+	return out
+
+
+## A provider drives the player now (TAS on).
+func input_active() -> bool:
+	return not _active_providers().is_empty()
+
+
+## Real keys must not pause or reset (TAS playback).
+func keyboard_locked() -> bool:
+	for p in _active_providers():
+		if _yes(p.input_locks_keyboard()):
+			return true
+	return false
+
+
+## The first non-null answer of the active providers to method(args), or null.
+## Core's player link uses this to put the tick owner between providers and Input.
+func provider_answer(method: String, args: Array):
+	for p in _active_providers():
+		var r = p.callv(method, args)
+		if r != null:
+			return r
+	return null
+
+
+func _input_has(action: String) -> bool:
+	return InputMap.has_action(action)
+
+
+func action_down(action: String) -> bool:
+	var r = provider_answer("action_down", [action])
+	if r != null:
+		return bool(r)
+	return Input.is_action_pressed(action) or (_input_has("controller_" + action) and Input.is_action_pressed("controller_" + action))
+
+
+func action_just_pressed(action: String) -> bool:
+	var r = provider_answer("action_just_pressed", [action])
+	if r != null:
+		return bool(r)
+	return Input.is_action_just_pressed(action) or (_input_has("controller_" + action) and Input.is_action_just_pressed("controller_" + action))
+
+
+func action_just_released(action: String) -> bool:
+	var r = provider_answer("action_just_released", [action])
+	if r != null:
+		return bool(r)
+	return Input.is_action_just_released(action) or (_input_has("controller_" + action) and Input.is_action_just_released("controller_" + action))
+
+
+## As the player reads it: the controller's axis, then the keyboard's if it is not 0.
+func axis(neg: String, pos: String) -> float:
+	var r = provider_answer("axis", [neg, pos])
+	if r != null:
+		return float(r)
+	var v := 0.0
+	if _input_has("controller_" + neg) and _input_has("controller_" + pos):
+		v = Input.get_axis("controller_" + neg, "controller_" + pos)
+	var k := Input.get_axis(neg, pos)
+	if k != 0.0:
+		v = k
+	return v
+
+
+## No squash/stretch or death tweens now (TAS recording: what you frame-step is what you get).
+func suppress_visual_tweens() -> bool:
+	for p in _active_providers():
+		if p.has_method("suppress_visual_tweens") and _yes(p.suppress_visual_tweens()):
+			return true
+	return false
+
+
+## The level's once-a-second run save may run (not while a provider drives the player).
+func run_save_allowed() -> bool:
+	return not input_active()
+
+
+# --- the player's physics tick (3.4): Uncapped FPS --------------------------------
+
+var _tick_owner = null
+var _tick_owner_mod := ""
+
+
+## Hands the player's physics tick to owner (see SPEC 3.4 for its methods).
+## Needs claims: ["player_tick"] in the mod's manifest.
+func set_player_tick_owner(mod_id: String, tick_owner: Object) -> bool:
+	if claim_owner("player_tick") != mod_id:
+		_warn("%s tried to own the player tick without claiming \"player_tick\"" % mod_id)
+		return false
+	_set_tick_owner(mod_id, tick_owner)
+	return true
+
+
+func _set_tick_owner(mod_id: String, tick_owner: Object) -> void:
+	_tick_owner = tick_owner
+	_tick_owner_mod = mod_id
+	note_hook(mod_id, "player_tick")
+
+
+func player_tick_owner():
+	return _tick_owner if is_instance_valid(_tick_owner) else null
+
+
+## Engine ticks per 60 Hz tick (1 = the game's own 60 a second).
+func tick_mult() -> int:
+	var o = player_tick_owner()
+	return maxi(1, int(o.tick_mult())) if o != null else 1
+
+
+## How many drawn frames level_base waits between run saves (60 at the game's 60 FPS).
+func render_save_threshold() -> int:
+	var o = player_tick_owner()
+	return maxi(1, int(o.render_save_threshold())) if o != null else 60
+
+
+# --- modes and assisted runs (3.5): TAS, Practice, dev mode ------------------------
+# Mode methods: mode_active() (required), stop_mode(), hud_forced_on(),
+# hud_key_blocked() (optional).
+
+var _modes: Array = []
+
+
+func register_mode(mod_id: String, obj: Object, opts: Dictionary = {}) -> void:
+	if obj == null:
+		return
+	_add_sorted(_modes, {
+		"mod": mod_id, "obj": obj, "priority": 0,
+		"assisted": bool(opts.get("assisted", true)),
+		"owns_keyboard": bool(opts.get("owns_keyboard", true)),
+	})
+	note_hook(mod_id, "mode")
+
+
+func _mode_on(m: Dictionary) -> bool:
+	var o = m["obj"]
+	return is_instance_valid(o) and _yes(o.mode_active())
+
+
+func _mode_says(method: String) -> bool:
+	for m in _modes:
+		var o = m["obj"]
+		if is_instance_valid(o) and o.has_method(method) and _yes(o.call(method)):
+			return true
+	return false
+
+
+## A run counts as assisted when an assisted mode (TAS, practice) or dev mode
+## was on at any point since the level was loaded -- not only at the finish.
+## Shared level boards (level editor) skip assisted runs.
+func run_assisted() -> bool:
+	return _assisted or _assist_now()
+
+
+func _assist_now() -> bool:
+	for m in _modes:
+		if m["assisted"] and _mode_on(m):
+			return true
+	var st = get_node_or_null("/root/Stats")
+	return st != null and _yes(st.get("dev_mode"))
+
+
+## A mode owns the keyboard now: the game's shortcuts (Ctrl+R) stand down.
+func modes_own_keyboard() -> bool:
+	for m in _modes:
+		if m["owns_keyboard"] and _mode_on(m):
+			return true
+	return false
+
+
+## Turns every mode off (before the level editor opens).
+func stop_modes() -> void:
+	stop_modes_requested.emit()
+	for m in _modes:
+		var o = m["obj"]
+		if is_instance_valid(o) and o.has_method("stop_mode") and _mode_on(m):
+			o.stop_mode()
+
+
+# --- settings rows from mods (3.6, unchanged) ---------------------------------------
 # A mod adds rows to one of the game's settings pages ("display", "gameplay"):
 #   SFCore.add_settings("display", self, [
 #       {"type": "option", "label": "Frame Rate", "key": "sf_frame_rate", "items": [...]},
@@ -104,7 +450,63 @@ func settings_owner(key: String) -> Object:
 	return _settings_owners.get(key)
 
 
-# --- leaderboards -------------------------------------------------------------
+# --- pause menu buttons, respawns, exclusive screens (3.6) --------------------------
+
+var _pause_buttons: Array = []
+var _respawn_handlers: Array = []
+var _exclusive := ""
+
+
+## A button in the pause menu, after Customization (sorted by order, then load
+## order; Core's "Mods" button comes last). Pressing it calls callable; a
+## callable that takes one argument gets the pause menu (to close it:
+## menu.change_pause()).
+func add_pause_button(mod_id: String, label: String, callable: Callable, order = 0) -> void:
+	_add_sorted(_pause_buttons, {"mod": mod_id, "label": label, "callable": callable, "priority": -float(order)})
+	note_hook(mod_id, "pause_button")
+
+
+func pause_buttons() -> Array:
+	return _pause_buttons.duplicate()
+
+
+## obj.place_on_respawn(level, player, camera) -> bool places the player on a
+## respawn; the first that returns true wins; none = the game's spawn point.
+func register_respawn_handler(mod_id: String, obj: Object, priority: int = 0) -> void:
+	if obj == null:
+		return
+	_add_sorted(_respawn_handlers, {"mod": mod_id, "obj": obj, "priority": priority})
+	note_hook(mod_id, "respawn_handler")
+
+
+## Core's level_base replacement asks this on every respawn.
+func place_on_respawn(level: Node, player: Node, camera) -> bool:
+	for h in _respawn_handlers:
+		var o = h["obj"]
+		if is_instance_valid(o) and _yes(o.place_on_respawn(level, player, camera)):
+			return true
+	return false
+
+
+## A full-screen mod UI (the level editor) is open: modes should stand down their hotkeys.
+func begin_exclusive(mod_id: String) -> void:
+	note_hook(mod_id, "exclusive")
+	if _exclusive != mod_id:
+		_exclusive = mod_id
+		exclusive_changed.emit(mod_id)
+
+
+func end_exclusive(mod_id: String) -> void:
+	if _exclusive == mod_id:
+		_exclusive = ""
+		exclusive_changed.emit("")
+
+
+func exclusive_owner() -> String:
+	return _exclusive
+
+
+# --- leaderboards (unchanged) -----------------------------------------------------
 
 func register_board_provider(provider: Object) -> void:
 	if provider != null and not _providers.has(provider):
@@ -150,37 +552,99 @@ func my_steam_id() -> int:
 	return int(Steam.getSteamID())
 
 
-# --- assisted runs ------------------------------------------------------------
-# A run counts as assisted when the TAS, practice mode or dev mode was on at any
-# point since the level was loaded -- not only at the finish. Shared level
-# boards (level editor) skip assisted runs.
+# --- events Core's own game-script changes send (3.2) -------------------------------
 
-func run_assisted() -> bool:
-	return _assisted or _assist_now()
+## Core's level_base.gd / level.gd replacements, at the end of _ready.
+func notify_level_loaded(level: Node) -> void:
+	guard_paid_dlc()
+	level_loaded.emit(level)
 
 
-func _assist_now() -> bool:
-	var tas = get_node_or_null("/root/TASManager")
-	if tas != null and bool(tas.get("enabled")):
-		return true
-	var pm = get_node_or_null("/root/PracticeMode")
-	if pm != null and bool(pm.get("enabled")):
-		return true
-	var st = get_node_or_null("/root/Stats")
-	if st != null and bool(st.get("dev_mode")):
-		return true
+## Core's level_base.gd replacement, at the end of _on_player_respawn.
+func notify_player_respawned(level: Node, player: Node) -> void:
+	player_respawned.emit(level, player)
+
+
+func _on_scene_changed(cs: Node) -> void:
+	scene_changed.emit(cs)
+	if not _save_ready_sent and cs != null and not cs.scene_file_path.contains("splash"):
+		var st = get_node_or_null("/root/Stats")
+		var sd = st.get("save_data") if st != null else null
+		if sd is Dictionary and not sd.is_empty():
+			_save_ready_sent = true
+			save_ready.emit()
+	# after the signals, so nothing a handler did can keep a paid DLC unlocked
+	guard_paid_dlc()
+
+
+# --- the paid-DLC guard (3.7) --------------------------------------------------------
+# Mods must not unlock paid DLC. Core puts the real ownership back on every
+# scene change and right before level_loaded. Ownership is read once Steam is
+# up, through the game's own GlobalSteam checks (Steam reads, never gated).
+# Mods can't extend steam.gd, so they can't fake the answer.
+
+var _dlc_owned := {}
+
+
+func _dlc_ownership() -> Dictionary:
+	if not _dlc_owned.is_empty():
+		return _dlc_owned
+	var gs = get_node_or_null("/root/GlobalSteam")
+	if gs == null:
+		return {}
+	var got := {
+		"phoenix": bool(gs.check_phoenix_dlc_install()),
+		"supporter": bool(gs.check_supporter_dlc_install()),
+	}
+	# Cache only once Steam answers for real (the game's own check_dlc reads it the same way).
+	if bool(Steam.isSteamRunning()):
+		_dlc_owned = got
+	return got
+
+
+func _is_on(v) -> bool:
+	if v is bool:
+		return v
+	if v is int or v is float:
+		return v != 0
 	return false
+
+
+## Puts paid-DLC unlocks back to what Steam says this account owns.
+func guard_paid_dlc() -> void:
+	var st = get_node_or_null("/root/Stats")
+	if st == null:
+		return
+	var sd = st.get("save_data")
+	if not (sd is Dictionary) or sd.is_empty():
+		return
+	var owned := _dlc_ownership()
+	var fixed := []
+	if not bool(owned.get("phoenix", false)):
+		if _is_on(sd.get("phoenix_dlc", false)):
+			sd["phoenix_dlc"] = false
+			fixed.append("phoenix_dlc")
+		var items = sd.get("items")
+		if items is Dictionary and _is_on(items.get("dlc_door", false)):
+			items["dlc_door"] = false
+			fixed.append("items.dlc_door")
+	if GUARD_GOLD_ARMOUR and not bool(owned.get("supporter", false)):
+		var armors = sd.get("armors")
+		if armors is Dictionary and _is_on(armors.get("gold", false)):
+			armors["gold"] = false
+			fixed.append("armors.gold")
+	if not fixed.is_empty():
+		_warn("Paid DLC this account doesn't own was locked again: " + ", ".join(PackedStringArray(fixed)))
 
 
 # --- the modded HUD and the H key ---------------------------------------------
 # One flag for every mod's on-screen readouts (TAS panel, Practice's speed
 # readouts, practice/dev labels); the level editor hides them while editing.
-# H toggles it, only with a mod that asks for it (flag "hud_toggle"). Same rules
-# as the TAS had: while recording, the HUD stays on (a movie can't be recorded
-# with the frame counter hidden); H does nothing while the movie picker or a
-# text field has the keyboard. Polled from _physics_process on an always-on
-# node, so it also works while TAS playback has the game paused.
-
+# H toggles it, only with a mod that asks for it (flag "hud_toggle"). A mode can
+# force it on (TAS recording: a movie can't be recorded with the frame counter
+# hidden) or block H (the TAS movie picker); H also does nothing while a text
+# field has the keyboard. Polled from _physics_process on an always-on node, so
+# it also works while TAS playback has the game paused.
 #
 # Shown by default. H's choice is remembered in user://sf_hud.cfg (the modded
 # save folder) and comes back the next time the game starts. Only H saves it:
@@ -188,7 +652,12 @@ func _assist_now() -> bool:
 # are temporary and don't change what was chosen.
 
 const HUD_CFG := "user://sf_hud.cfg"
-var hud_hidden := false
+var hud_hidden := false:
+	set(value):
+		var changed: bool = value != hud_hidden
+		hud_hidden = value
+		if changed:
+			hud_visibility_changed.emit(value)
 var _h_was_down := false
 
 
@@ -208,11 +677,10 @@ func _poll_hud_key() -> void:
 	var down := Input.is_key_pressed(KEY_H)
 	var pressed := down and not _h_was_down
 	_h_was_down = down
-	var tas = get_node_or_null("/root/TASManager")
-	if tas != null and int(tas.get("mode")) == 2:   # TASMode.RECORD
+	if _mode_says("hud_forced_on"):
 		hud_hidden = false
 		return
-	if tas != null and (tas.get("_picker_active") == true or tas.get("_naming_active") == true):
+	if _mode_says("hud_key_blocked"):
 		return
 	var focused = get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
@@ -231,16 +699,35 @@ func _physics_process(_delta: float) -> void:
 		_assist_scene = id
 		_assisted = false
 		_mark_modded_title(cs)
+		_on_scene_changed(cs)
 	if not _assisted and _assist_now():
 		_assisted = true
 
 
-# --- startup report -----------------------------------------------------------
+# --- report -----------------------------------------------------------------------
 
 func _report_startup() -> void:
 	if _boot == null or not _boot.has_method("mod_ready"):
 		return
-	var info := {"core": VERSION}
+	_reported = true
+	_boot.mod_ready(_report_info())
+
+
+func _queue_report() -> void:
+	if not _reported or _report_queued:
+		return
+	_report_queued = true
+	_send_report.call_deferred()
+
+
+func _send_report() -> void:
+	_report_queued = false
+	if _boot != null and _boot.has_method("mod_ready"):
+		_boot.mod_ready(_report_info())
+
+
+func _report_info() -> Dictionary:
+	var info := {"core": VERSION, "api": API}
 	info["steam_running"] = bool(Steam.isSteamRunning())
 	info["steam_id"] = str(Steam.getSteamID())
 	var gs = get_node_or_null("/root/GlobalSteam")
@@ -248,7 +735,10 @@ func _report_startup() -> void:
 		info["global_steam_uses_gate"] = _script_chain_has(gs.get_script(), _boot.get("gate_script"))
 		info["logged_in_id"] = str(gs.get("logged_in_id"))
 	info["user_dir"] = OS.get_user_data_dir()
-	_boot.mod_ready(info)
+	info["registrations"] = _registrations.duplicate(true)
+	info["warnings"] = _warnings.duplicate()
+	info["tick_owner"] = _tick_owner_mod
+	return info
 
 
 func _script_chain_has(s: Script, target: Script) -> bool:

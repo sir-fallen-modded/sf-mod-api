@@ -101,7 +101,7 @@ func _input(event):
 
 	# TAS: swallow real input during playback so ESC can't open the pause menu
 	# mid-movie (which would desync the frame count).
-	if TASManager.enabled and TASManager.mode == TASManager.TASMode.PLAYBACK:
+	if SFCore.keyboard_locked():
 		return
 
 
@@ -215,6 +215,8 @@ func _ready():
 		SaveAndLoad.update_save_data()
 
 	RaceManager.on_scene_ready()
+	# Core: paid-DLC guard, then mods hear the level is ready (SFCore.level_loaded).
+	SFCore.notify_level_loaded(self)
 
 @warning_ignore("unused_parameter")
 func _process(delta):
@@ -226,14 +228,14 @@ func _process(delta):
 
 
 	_run_save_count += 1
-	# Core: counts drawn frames; once a second at any Uncapped FPS frame rate (60 normally).
-	if _run_save_count >= SFUncappedFps.render_save_threshold():
+	# Core: counts drawn frames; once a second at any frame rate (60 normally; SFCore.render_save_threshold).
+	if _run_save_count >= SFCore.render_save_threshold():
 		_run_save_count = 0
 		# CUSTOM BUILD: don't let a TAS overwrite the real run. Without this the
 		# TAS player's position is written here once a second, so using TAS in a
 		# level destroys whatever progress you had in it -- and it would also
 		# fight the spawn reset in Stats.restore_level_run().
-		if !RaceManager.is_racing_here() and not TASManager.enabled:
+		if !RaceManager.is_racing_here() and SFCore.run_save_allowed():
 			stats.save_level_run(self)
 			SaveAndLoad.update_save_data()
 	# CUSTOM BUILD: Ctrl+R quick-reset stands down while the TAS or practice mode
@@ -469,7 +471,9 @@ func _on_player_respawn():
 
 	# CUSTOM BUILD: if a practice checkpoint is set, PracticeMode places the
 	# player (and restores its saved speed) instead of the normal spawn point.
-	if not PracticeMode.apply_to_respawn(player, camera_2d):
+	# Core: a mod's respawn handler (SFCore.register_respawn_handler) may place
+	# the player instead; Practice does with its checkpoint.
+	if not SFCore.place_on_respawn(self, player, camera_2d):
 		player.position = spawn_point
 		camera_2d.position_smoothing_enabled = false
 		camera_2d.position = spawn_point
@@ -485,6 +489,8 @@ func _on_player_respawn():
 	await get_tree().create_timer(0.1).timeout
 	ui.enter_transition()
 	camera_2d.position_smoothing_enabled = true
+	# Core: mods hear the player was placed (SFCore.player_respawned).
+	SFCore.notify_player_respawned(self, player)
 
 func _on_checkpoint_activate_checkpoint(respawn_position, checkpoint):
 	if !stats["save_data"]["hard_mode"]:

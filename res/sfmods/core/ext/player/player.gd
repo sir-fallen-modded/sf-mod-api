@@ -8,19 +8,12 @@
 extends "res://player/player.gd"
 
 const TASInputRecord = preload("res://sfmods/core/tas_actions.gd")
-const SFSubTickEngine = preload("res://sfmods/core/subtick.gd")
 
 # CUSTOM BUILD: an editor level can turn the double jump off (LevelBase sets
 # this from the level's "le_no_double_jump" meta). Landing and wall sliding
 # then don't give it back; only jump orbs do. The knight shows the "no double
 # jump" colour while in the air without one.
 var le_no_double_jump := false
-
-# --- TAS input bridge ---------------------------------------------------
-# While TASManager.enabled, every input the movement code reads comes from the
-# movie file instead of the keyboard, so playback is frame-deterministic.
-# When the TAS is off these fall through to the original Input calls verbatim.
-var tas: = TASManager
 
 # --- TAS contact-state override -------------------------------------------
 # CUSTOM BUILD.
@@ -66,43 +59,50 @@ var _tas_c_floor_angle: = 0.0
 var _sprite_tweens: Array = []
 
 func _tas_down(action_name: String, enum_val: int) -> bool:
-	if tas.enabled:
-		return tas.get_action(enum_val)
-	return Input.is_action_pressed(action_name) or Input.is_action_pressed("controller_" + action_name)
+	# Core: an input provider (TAS) answers first, then the keyboard (SFCore.action_down).
+	return SFCore.action_down(action_name)
 
 func _tas_just_pressed(action_name: String, enum_val: int) -> bool:
-	if tas.enabled:
-		return tas.get_pressed(enum_val)
-	if _sft != null and _sft.on:
-		return _sft.just_pressed(action_name)
+	# Core: an input provider (TAS) first, then the player tick owner
+	# (Uncapped FPS's sub-tick engine), then the keyboard (SPEC 3.3).
+	var r = SFCore.provider_answer("action_just_pressed", [action_name])
+	if r == null:
+		r = _sf_owner_answer("action_just_pressed", [action_name])
+	if r != null:
+		return bool(r)
 	return Input.is_action_just_pressed(action_name) or Input.is_action_just_pressed("controller_" + action_name)
 
 func _tas_just_released(action_name: String, enum_val: int) -> bool:
-	if tas.enabled:
-		return tas.get_released(enum_val)
-	if _sft != null and _sft.on:
-		return _sft.just_released(action_name)
+	# Core: an input provider (TAS) first, then the player tick owner
+	# (Uncapped FPS's sub-tick engine), then the keyboard (SPEC 3.3).
+	var r = SFCore.provider_answer("action_just_released", [action_name])
+	if r == null:
+		r = _sf_owner_answer("action_just_released", [action_name])
+	if r != null:
+		return bool(r)
 	return Input.is_action_just_released(action_name) or Input.is_action_just_released("controller_" + action_name)
 
 func _physics_process(delta):
 	if minigame_active:
 		velocity = Vector2.ZERO
-		if _sft != null:
-			_sft.leave()
+		_sf_tick_leave()
 		return
-	# Core: with Uncapped FPS above 60, the sub-tick engine runs this tick
-	# (sfmods/core/subtick.gd). Otherwise the game's own code below.
-	if SFUncappedFps.active():
-		if _sft == null:
-			_sft = SFSubTickEngine.new(self)
-		_sft.step(delta)
+	# Core: mods hook every player tick (SFCore.before_player_tick / after_player_tick).
+	SFCore.before_player_tick.emit(self, delta)
+	# Core: a mod that owns the player tick (Uncapped FPS's sub-tick engine, SPEC 3.4)
+	# runs it instead of the game's state function. Otherwise the game's own code below.
+	var sf_owner = SFCore.player_tick_owner()
+	if sf_owner != null and sf_owner.tick_active(self):
+		_sf_tick_on = true
+		sf_owner.player_tick(self, delta)
+		SFCore.after_player_tick.emit(self, delta)
 		return
-	if _sft != null:
-		_sft.leave()
+	_sf_tick_leave()
 	current_velocity = abs(velocity.x)
 	var callable = Callable(self, state)
 	callable.call(delta)
 	_apply_chain_leash(delta)
+	SFCore.after_player_tick.emit(self, delta)
 
 func tas_set_contact_override(f: bool, w: bool, c: bool, wall_n: Vector2, ice: bool, angle: float) -> void :
 	_tas_contact_active = true
@@ -248,8 +248,10 @@ func _sand_pre(delta):
 	jump_check()
 
 func get_input_axis():
-	if tas.enabled:
-		return signi(tas.get_axis(TASInputRecord.Actions.LEFT, TASInputRecord.Actions.RIGHT))
+	# Core: an input provider (TAS) answers first (SFCore.provider_answer).
+	var r = SFCore.provider_answer("axis", ["left", "right"])
+	if r != null:
+		return signi(r)
 	var input_axis = 0
 	if Input.get_axis("controller_left", "controller_right") != 0:
 		input_axis = Input.get_axis("controller_left", "controller_right")
@@ -349,13 +351,11 @@ func jump_check():
 # cut below never got a chance to run and the tap became a full-height jump.
 # Calling this right after every jump() (grounded or airborne) lets a
 # same-frame release cut the jump short no matter which branch produced it.
-func _apply_jump_release_cut(after_jump := false) -> void:
-	# Core: the game's own short-hop cut always runs (jump_check calls it as the
-	# game does). Only the extra cut right after a jump -- the bhop fix -- needs
-	# the Bhop Fix mod. (Frogorian, stage 3, 2026-12-06: with the whole cut off, every
-	# jump was full height.)
-	if after_jump and not SFCore.flag("bhop_fix"):
-		return
+func _apply_jump_release_cut(_after_jump := false) -> void:
+	# Core: the Bhop Fix is built into Core (always on; the old Bhop Fix mod is
+	# retired). jump_check calls this with true right after every jump, so a
+	# release in the same frame as the press still cuts the jump short; the
+	# game's own short-hop cut (no argument) runs where the game has it.
 	if just_jumped and _tas_just_released("jump", TASInputRecord.Actions.JUMP) and velocity.y < - jump_force / 2:
 		velocity.y = - jump_force / 2
 
@@ -385,7 +385,7 @@ func drop_check():
 		_sf_start(drop_timer)
 
 func _tas_suppress_visual_tweens() -> bool:
-	return TASManager.enabled and TASManager.mode == TASManager.TASMode.RECORD
+	return SFCore.suppress_visual_tweens()
 
 func _track_sprite_tween(t: Tween) -> void :
 	_sprite_tweens.append(t)
@@ -670,7 +670,7 @@ func _input(event):
 	# releases and every other event delivered in the same physics frame.
 	# (Hand-merged 2026-12-06: the game's 3.000.009 version, which dropped the
 	# PlayerMenu check, plus the fork's TAS branch.)
-	if tas.enabled:
+	if SFCore.input_active():
 		if not (event is InputEventAction and event.pressed):
 			return
 		var tas_act: bool = event.action == "action"
@@ -704,10 +704,13 @@ func _input(event):
 		await timer.timeout
 		interacting = false
 
-# --- Core: Uncapped FPS (sub-tick) ---------------------------------------------
-# The engine is sfmods/core/subtick.gd; these are the player's side of it.
-# _sft stays null until the frame rate first goes above 60.
-var _sft = null
+# --- Core: the player tick owner (SFCore.set_player_tick_owner, SPEC 3.4) ---------
+# Uncapped FPS's sub-tick engine owns the tick above 60 FPS. These are the
+# player's side of it; the stable names the owner calls are _move_pre/_move_post,
+# _sand_pre, _wall_pre/_wall_post, _slope_pre/_slope_post, _mv_moves, _sf_k,
+# _apply_chain_leash, _sf_start and _sf_bonus_left.
+# The owner ran this tick (until it lets go: player_tick_leave).
+var _sf_tick_on: = false
 # Scale for the amounts the game adds once per tick (an early 60 Hz tick is shorter).
 var _sf_k: = 1.0
 # move_state's locals, shared by its two halves.
@@ -717,17 +720,34 @@ var _mv_wall = null
 var _mv_on_slope = null
 var _mv_moves: = false
 
+func _sf_tick_leave() -> void:
+	if not _sf_tick_on:
+		return
+	_sf_tick_on = false
+	var o = SFCore.player_tick_owner()
+	if o != null:
+		o.player_tick_leave(self)
+
+# The tick owner's answer to method(self, args...) while it runs the tick, or null.
+func _sf_owner_answer(method: String, args: Array):
+	if not _sf_tick_on:
+		return null
+	var o = SFCore.player_tick_owner()
+	if o == null:
+		return null
+	return o.callv(method, [self] + args)
+
 func _sf_start(t: Timer) -> void:
-	if _sft != null:
-		_sft.start_timer(t)
-	else:
-		t.start()
+	var o = SFCore.player_tick_owner()
+	if o != null and o.start_timer(self, t):
+		return
+	t.start()
 
 func _sf_bonus_left(t: Timer) -> float:
-	if _sft != null and _sft.on:
-		return _sft.bonus_left(t)
+	var r = _sf_owner_answer("bonus_left", [t])
+	if r != null:
+		return float(r)
 	return t.time_left
-
 
 # --- Core: sideways springs with "Sideways launch raises max speed" off ---------
 # A spring the level editor turned sideways launches the knight along its face

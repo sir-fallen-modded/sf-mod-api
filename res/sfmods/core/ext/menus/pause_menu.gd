@@ -41,6 +41,8 @@ func change_pause():
 		_update_currency_list()
 		_update_player_list()
 		_update_guide()
+		# Core: mods hear the pause menu opened (SFCore.pause_menu_opened).
+		SFCore.pause_menu_opened.emit(self)
 
 
 		if _freeze:
@@ -55,14 +57,6 @@ func _update_multiplayer_buttons():
 	# Core: multiplayer is off while modded, so both entries stay hidden.
 	multiplayer_button.hide()
 	leave_multiplayer_button.hide()
-
-func _on_tas_button_pressed():
-	@warning_ignore("narrowing_conversion")
-	Sounds.play_sfx("click", randf_range(0.8, 1.2), -10)
-	# Close the pause menu first: open_tas_menu() drives its own pause state,
-	# and leaving this menu up would fight it for input focus.
-	change_pause()
-	TASManager.open_tas_menu()
 
 func _build_back_to_editor_button() -> void:
 	# Copy the look of an existing menu button (this script has no variable for
@@ -102,8 +96,8 @@ func _leave_for_editor(scene_path: String, script_path: String) -> void:
 	if scr == null or not scr.can_instantiate():
 		push_error("Level editor script failed to load; see the errors above.")
 		return
-	if TASManager.enabled and TASManager.has_method("_disable"):
-		TASManager._disable()
+	# Core: TAS, practice and the other modes stand down (SFCore.stop_modes).
+	SFCore.stop_modes()
 	change_pause()
 	get_tree().change_scene_to_file(scene_path)
 
@@ -127,30 +121,37 @@ func _on_back_to_editor_pressed():
 	Engine.set_meta("le_open", str(lvl.scene_file_path) if lvl != null else "")
 	_leave_for_editor("res://level_editor/level_editor.tscn", "res://level_editor/level_editor.gd")
 
-# Core: the fork added the TAS and Level Editor buttons in pause_menu.tscn.
-# The game's scene doesn't have them, so they are made here, next to
-# Customization, only for the mods that are on.
+# Core: the buttons mods add with SFCore.add_pause_button(mod_id, label,
+# callable, order), made here next to Customization in their order, then
+# Core's "Mods" button last. (The fork had TAS and Level Editor buttons in
+# pause_menu.tscn; those mods now add theirs through the SF API.)
 func _sf_add_mod_buttons() -> void:
 	var after = customization_button
 	if after == null:
 		return
-	if SFCore.has_mod("tas") and after.get_parent().get_node_or_null("tas_button") == null:
+	var i: = 0
+	for e in SFCore.pause_buttons():
+		var bname: = "sf_pause_%s_%d" % [str(e["mod"]), i]
+		i += 1
+		if after.get_parent().get_node_or_null(bname) != null:
+			continue
 		var b = after.duplicate(14)
-		b.name = "tas_button"
-		b.text = "TAS"
+		b.name = bname
+		b.text = str(e["label"])
 		b.show()
 		after.add_sibling(b)
-		b.pressed.connect(_on_tas_button_pressed)
+		b.pressed.connect(_on_sf_pause_button_pressed.bind(e["callable"]))
 		after = b
-	if SFCore.has_mod("level_editor") and after.get_parent().get_node_or_null("level_editor_button") == null:
-		var e = after.duplicate(14)
-		e.name = "level_editor_button"
-		e.text = "Level Editor"
-		e.show()
-		after.add_sibling(e)
-		e.pressed.connect(_on_level_editor_button_pressed)
-		after = e
 	_sf_add_mods_menu(after)
+
+# A callable that takes one argument gets this pause menu (to close it: change_pause()).
+func _on_sf_pause_button_pressed(c: Callable) -> void:
+	if not c.is_valid():
+		return
+	if c.get_argument_count() >= 1:
+		c.call(self)
+	else:
+		c.call()
 
 # Core: "Mods" opens the pages that say what each active mod does and its keys
 # (res://sfmods/core/mods_menu.gd). The script is loaded by path here, never

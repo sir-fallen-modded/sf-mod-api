@@ -115,14 +115,14 @@ func setup(mods: Array) -> void:
 	for c in _list_page.get_children():
 		_list_page.remove_child(c)
 		c.queue_free()
-	# the manager's order (manifest "order"), then the rest by name
-	_mods.sort_custom(func(a, b):
-		var oa := float(a.get("order", 1e9))
-		var ob := float(b.get("order", 1e9))
-		return oa < ob if oa != ob else _mod_name(a) < _mod_name(b))
+	# Kept in the order given: code mods in load order, then resource packs
+	# (highest priority first). A pack has no help, so its page shows its description.
 	var buttons: Array = []
 	for m in _mods:
-		var b := _button(_mod_name(m), 48)
+		var label := _mod_name(m)
+		if str(m.get("type", "code")) == "pack":
+			label += " (pack)"
+		var b := _button(label, 48)
 		b.pressed.connect(_show_mod.bind(m, b))
 		_list_page.add_child(b)
 		buttons.append(b)

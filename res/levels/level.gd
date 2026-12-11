@@ -130,7 +130,7 @@ func _input(event):
 
 	# TAS: swallow real input during playback so ESC can't open the pause menu
 	# mid-movie (which would desync the frame count).
-	if TASManager.enabled and TASManager.mode == TASManager.TASMode.PLAYBACK:
+	if SFCore.keyboard_locked():
 		return
 
 
@@ -181,6 +181,8 @@ func _ready():
 
 	GhostRecorder.refresh_online_ghosts(level_id_board)
 	set_up_bells()
+	# Core: paid DLC back to what this account owns before the door is set up (SPEC 3.7).
+	SFCore.guard_paid_dlc()
 	set_up_dlc_door()
 	set_camera_limits()
 	set_up_starting_music()
@@ -193,6 +195,8 @@ func _ready():
 	SaveAndLoad.update_save_data()
 
 	RaceManager.on_scene_ready()
+	# Core: mods hear the level is ready (SFCore.level_loaded).
+	SFCore.notify_level_loaded(self)
 
 var count = 0
 
@@ -201,8 +205,8 @@ var _restoring: = false
 @warning_ignore("unused_parameter")
 func _physics_process(delta):
 	count += 1
-	# Core: once a second at Uncapped FPS's tick rate too (60 ticks normally).
-	if count >= 60 * SFUncappedFps.tick_mult():
+	# Core: once a second at any tick rate (60 ticks normally; SFCore.tick_mult).
+	if count >= 60 * SFCore.tick_mult():
 		count = 0
 		save_current_run()
 
