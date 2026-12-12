@@ -7,5 +7,10 @@
 - Public version (still 1.0.0): the SF API 2 in `SFCore` (events, input providers, the player tick owner, modes, pause buttons, respawn handlers, exclusive screens, claims, reserved actions). Core's own game-script changes call it instead of naming TAS, Practice or Uncapped FPS.
 - The Bhop Fix is built in and always on; the Bhop Fix mod is retired.
 - Paid-DLC guard: Phoenix DLC, its door and the gold armour go back to what Steam says this account owns.
-- Mods made for the old Core keep working through `v1_bridge.gd` until they move to the SF API.
+- Wave 2 (Frogorian's mods on the SF API): the stub autoloads (`TASManager`,
+  `PracticeMode`, `SFUncappedFps`), `v1_bridge.gd` and `subtick.gd` are gone.
+  The sub-tick engine lives in the Uncapped FPS mod. A mod made for the old Core
+  still loads, with a report warning that it registers nothing.
+- `items/le_ball_top.gd` (the jumpable cannonball's top) ships in Core now, next
+  to the cannonball code that loads it (it was in the Level Editor mod).
 - Manifest v2 (`protected`: the Bhop Fix functions); `scan_allow.json` for Core's own scan.
