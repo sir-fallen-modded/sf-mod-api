@@ -4,7 +4,7 @@
   "name": "Sir Fallen Core",
   "version": "1.0.0",
   "type": "code",
-  "description": "The loader's half inside the game: the SF API every mod uses (events, input, the player tick, modes, pause buttons, settings rows), the game-script changes every mod shares (converted from the level editor fork), the Bhop Fix (always on), the paid-DLC guard, the pause menu's Mods pages and leaderboard routing. Always on.",
+  "description": "Always on. The SF API every mod uses, the game-script changes every mod shares (from the level editor fork), the Bhop Fix (built in), the paid-DLC guard, the pause menu's Mods pages and leaderboard routing.",
   "authors": [
     "Frogorian"
   ],
@@ -659,7 +659,9 @@
     {
       "target": "res://items/cannon_ball.gd",
       "script": "res://sfmods/core/ext/items/cannon_ball.gd",
-      "overrides": [],
+      "overrides": [
+        "_physics_process"
+      ],
       "vanilla_methods": [
         "_ready",
         "set_cannon_ball_type"
@@ -1021,7 +1023,11 @@
     {
       "target": "res://menus/settings_page.gd",
       "script": "res://sfmods/core/ext/menus/settings_page.gd",
-      "overrides": [],
+      "overrides": [
+        "_apply",
+        "_build_row",
+        "_specs"
+      ],
       "vanilla_methods": [
         "_apply",
         "_build",
