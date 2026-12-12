@@ -167,7 +167,7 @@ func _floor_is_ice() -> bool:
 
 func move_state(delta):
 	# Core: split at move_and_slide() so Uncapped FPS can spread the move over
-	# the tick (sfmods/core/subtick.gd). Back to back, the halves are this function.
+	# the tick (its sub-tick engine, SPEC 3.4). Back to back, the halves are this function.
 	_move_pre(delta)
 	if _mv_moves:
 		move_and_slide()
