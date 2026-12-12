@@ -35,21 +35,6 @@
       "name": "SFCore",
       "path": "res://sfmods/core/sf_core.gd",
       "early": true
-    },
-    {
-      "name": "TASManager",
-      "path": "res://sfmods/core/stubs/tas_manager.gd",
-      "stub": true
-    },
-    {
-      "name": "PracticeMode",
-      "path": "res://sfmods/core/stubs/practice_mode.gd",
-      "stub": true
-    },
-    {
-      "name": "SFUncappedFps",
-      "path": "res://sfmods/core/stubs/uncapped_fps.gd",
-      "stub": true
     }
   ],
   "extensions": [

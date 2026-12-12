@@ -29,8 +29,6 @@ extends Node
 const VERSION := "1.0.0"
 ## The SF API level. Matches sf_api in Core's manifest; a mod needing more is refused.
 const API := 2
-## Mods written for sf_api 1 (the friends test) are bridged by this file.
-const V1_BRIDGE := "res://sfmods/core/v1_bridge.gd"
 ## Paid DLC (SPEC 3.7). The gold armour is the Supporter DLC's (the game's
 ## neverknow_splash.check_dlc). Whether to guard it is still a question for
 ## Frogorian: set this to false to leave it alone.
@@ -67,7 +65,6 @@ var _warnings: Array = []
 var _reported := false
 var _report_queued := false
 var _seq := 0
-var _v1_bridge = null     # kept alive: its pause buttons call into it
 
 
 func _init() -> void:
@@ -110,16 +107,12 @@ func _after_autoloads() -> void:
 	var utils = get_node_or_null("/root/Utils")
 	if utils != null and "always_online" in utils:
 		utils.always_online = false
-	# Mods made for sf_api 1 don't register anything: Core does it for them.
-	var needs_bridge := false
+	# Mods made for sf_api 1 (the friends test) don't register with the SF API,
+	# and the stubs and bridge they needed are gone: they load, but Core's
+	# hooks don't reach them.
 	for m in _mod_list:
 		if int(m.get("manifest", 1)) < 2 and str(m.get("type", "code")) == "code" and str(m.get("id", "")) != "core":
-			needs_bridge = true
-	if needs_bridge and ResourceLoader.exists(V1_BRIDGE):
-		var b = load(V1_BRIDGE)
-		if b != null and b.can_instantiate():
-			_v1_bridge = b.new()
-			_v1_bridge.install(self)
+			_warn("%s is made for the old Core (sf_api 1): it registers nothing with the SF API" % str(m.get("id", "")))
 
 
 # --- mods and config (3.1) ------------------------------------------------------
