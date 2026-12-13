@@ -82,6 +82,7 @@ gate routing, paid-DLC guard) get the closest review. Mod rules:
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). TODO (Frogorian): the parts that come from Sir Fallen's
-own scripts are the developer's work, published with their permission. Decide
-whether the MIT licence covers them or they need their own note.
+This project's own code is MIT. See [LICENSE](LICENSE). Core also contains code
+from Sir Fallen's own scripts: that code is the developer's, published with their
+permission, and is **not** relicensed under MIT. See [NOTICE.md](NOTICE.md) for
+which files that covers.

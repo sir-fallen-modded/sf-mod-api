@@ -14,3 +14,5 @@
 - `items/le_ball_top.gd` (the jumpable cannonball's top) ships in Core now, next
   to the cannonball code that loads it (it was in the Level Editor mod).
 - Manifest v2 (`protected`: the Bhop Fix functions); `scan_allow.json` for Core's own scan.
+- NOTICE.md: which files hold Sir Fallen's own code (the developer's, used
+  with permission, not relicensed under MIT).
