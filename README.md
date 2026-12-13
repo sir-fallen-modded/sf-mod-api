@@ -50,7 +50,7 @@ CONVERT_REPORT.md             what `sfmod convert` made; read the "manual" lines
 From `../../sf-sdk` (see its README for setup):
 
 ```powershell
-.\sfmod.ps1 convert          # Frogorian only: needs his copies of the game and the fork
+.\sfmod.ps1 convert          # Frogorian only: needs Frogorian's copies of the game and the fork
 .\sfmod.ps1 check core
 .\sfmod.ps1 build core       # dist\core-1.0.0.zip
 ```
