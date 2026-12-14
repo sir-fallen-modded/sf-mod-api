@@ -19,6 +19,7 @@ extends Node
 ##   tick      set_player_tick_owner (Uncapped FPS); tick_mult, render_save_threshold
 ##   modes     register_mode (TAS, Practice); run_assisted, modes_own_keyboard, stop_modes
 ##   UI        add_settings, add_pause_button, register_respawn_handler, hud_hidden,
+##             pause_menu_open,
 ##             begin_exclusive / end_exclusive / exclusive_owner
 ##   boards    register_board_provider, claim_local_boards, register_name,
 ##             persona_name, my_steam_id
@@ -446,6 +447,10 @@ func settings_owner(key: String) -> Object:
 # --- pause menu buttons, respawns, exclusive screens (3.6) --------------------------
 
 var _pause_buttons: Array = []
+## True while the pause menu is open (Core's pause menu link sets it). Overlays
+## that mods draw in the screen corners hide while it is, so they don't cover
+## its buttons or the Gold counter.
+var pause_menu_open := false
 var _respawn_handlers: Array = []
 var _exclusive := ""
 
@@ -453,9 +458,10 @@ var _exclusive := ""
 ## A button in the pause menu, after Customization (sorted by order, then load
 ## order; Core's "Mods" button comes last). Pressing it calls callable; a
 ## callable that takes one argument gets the pause menu (to close it:
-## menu.change_pause()).
-func add_pause_button(mod_id: String, label: String, callable: Callable, order = 0) -> void:
-	_add_sorted(_pause_buttons, {"mod": mod_id, "label": label, "callable": callable, "priority": -float(order)})
+## menu.change_pause()). shown (optional, no arguments, returns a bool) is
+## asked each time the menu opens: false hides the button there.
+func add_pause_button(mod_id: String, label: String, callable: Callable, order = 0, shown := Callable()) -> void:
+	_add_sorted(_pause_buttons, {"mod": mod_id, "label": label, "callable": callable, "shown": shown, "priority": -float(order)})
 	note_hook(mod_id, "pause_button")
 
 
@@ -559,6 +565,7 @@ func notify_player_respawned(level: Node, player: Node) -> void:
 
 
 func _on_scene_changed(cs: Node) -> void:
+	pause_menu_open = false  # a new scene's pause menu starts closed
 	scene_changed.emit(cs)
 	if not _save_ready_sent and cs != null and not cs.scene_file_path.contains("splash"):
 		var st = get_node_or_null("/root/Stats")

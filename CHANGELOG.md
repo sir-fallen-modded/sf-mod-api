@@ -1,6 +1,7 @@
 # Sir Fallen Core
 
 ## 1.0.0
+- Pause menu: mods' buttons can be hidden per level (`add_pause_button(..., shown)`); a long button list moves closer together, or the Helpful Guide box moves to the bottom right, so "Quit Game" is never under it. `SFCore.pause_menu_open` lets overlays hide while the menu is open.
 - First release: the level editor build's game-script changes as extensions, the TAS/practice stand-ins, flags, the pause menu's Mods pages and leaderboard routing.
 - Uncapped FPS support: the sub-tick engine (`sfmods/core/subtick.gd`), the player's movement states split at `move_and_slide()`, the `SFUncappedFps` stand-in, and once-a-second run saves and book spin at any tick rate.
 - Settings rows from mods (`SFCore.add_settings`), drawn on the game's settings pages.

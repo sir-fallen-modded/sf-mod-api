@@ -33,6 +33,9 @@ func _ready():
 
 func change_pause():
 	self.paused = !paused
+	# Core: overlays mods draw in the screen corners hide while this is open
+	# (SFCore.pause_menu_open).
+	SFCore.pause_menu_open = paused
 	if paused:
 		_update_multiplayer_buttons()
 		_update_set_portal_button()
@@ -41,6 +44,8 @@ func change_pause():
 		_update_currency_list()
 		_update_player_list()
 		_update_guide()
+		_sf_update_mod_buttons()
+		_sf_fit_buttons()
 		# Core: mods hear the pause menu opened (SFCore.pause_menu_opened).
 		SFCore.pause_menu_opened.emit(self)
 
@@ -122,9 +127,11 @@ func _on_back_to_editor_pressed():
 	_leave_for_editor("res://level_editor/level_editor.tscn", "res://level_editor/level_editor.gd")
 
 # Core: the buttons mods add with SFCore.add_pause_button(mod_id, label,
-# callable, order), made here next to Customization in their order, then
+# callable, order, shown), made here next to Customization in their order, then
 # Core's "Mods" button last. (The fork had TAS and Level Editor buttons in
 # pause_menu.tscn; those mods now add theirs through the SF API.)
+var _sf_mod_buttons: Array = []
+
 func _sf_add_mod_buttons() -> void:
 	var after = customization_button
 	if after == null:
@@ -141,6 +148,7 @@ func _sf_add_mod_buttons() -> void:
 		b.show()
 		after.add_sibling(b)
 		b.pressed.connect(_on_sf_pause_button_pressed.bind(e["callable"]))
+		_sf_mod_buttons.append([b, e.get("shown", Callable())])
 		after = b
 	_sf_add_mods_menu(after)
 
@@ -203,3 +211,39 @@ func _on_sf_mods_menu_closed() -> void:
 	if _sf_mods_button != null:
 		_sf_mods_button.grab_focus()
 	transition.fade_in()
+
+# Core: a mod's button shows only while its "shown" callable (if it gave one)
+# says so, checked each time the menu opens.
+func _sf_update_mod_buttons() -> void:
+	for pair in _sf_mod_buttons:
+		var shown: Callable = pair[1]
+		if is_instance_valid(pair[0]):
+			pair[0].visible = not shown.is_valid() or bool(shown.call())
+
+# Core: mods' buttons make the list longer. When it would reach the Helpful
+# Guide box (bottom left), the buttons move closer together; if that is still
+# not enough, the box moves to the bottom right corner. Measured a frame
+# later, once both have their new sizes.
+func _sf_fit_buttons() -> void:
+	await get_tree().process_frame
+	var box = get_node_or_null("buttons")
+	if not paused or not (box is BoxContainer) or _guide_panel == null:
+		return
+	var n: = 0
+	for c in box.get_children():
+		if c is Control and c.visible:
+			n += 1
+	var gaps: float = maxf(n - 1, 0)
+	var sep_now: float = box.get_theme_constant("separation")
+	var base: float = box.get_combined_minimum_size().y - sep_now * gaps
+	# the box sits 40 px above the bottom and is as tall as its contents
+	var guide_top: float = get_global_rect().end.y - 40.0 - _guide_panel.get_combined_minimum_size().y
+	var room: float = guide_top - 12.0 - box.global_position.y
+	var sep: = 12 if base + 12.0 * gaps <= room else 0
+	box.add_theme_constant_override("separation", sep)
+	var right: bool = base > room
+	_guide_panel.anchor_left = 1.0 if right else 0.0
+	_guide_panel.anchor_right = _guide_panel.anchor_left
+	_guide_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN if right else Control.GROW_DIRECTION_END
+	_guide_panel.offset_left = -40.0 if right else 40.0
+	_guide_panel.offset_right = _guide_panel.offset_left
