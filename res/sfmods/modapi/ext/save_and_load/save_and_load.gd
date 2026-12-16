@@ -9,7 +9,7 @@ extends "res://save_and_load/save_and_load.gd"
 
 
 
-# Mod API: user:// is the mods' data folder (SirFallenModded). The game's own save
+# Mod API: user:// is the mods' data folder (SirFallenMods). The game's own save
 # and settings are the player's real ones in %APPDATA%\SirFallen when the launch
 # plays on the real save (ModAPI.game_save_dir(); "" for an agent's test launch,
 # which keeps them in user://).
