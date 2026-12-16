@@ -26,19 +26,64 @@ func _ready():
 	BACKUP_SAVE_DATA_PATH = extra.path_join("dev_" if dev_mode == true else "save_")
 
 # Mod API: no progress is saved while it doesn't count (an assisted run such as TAS
-# or practice, or a Level Editor level: ModAPI.progress_counts); ModAPI undoes
-# what changed when the level is left.
+# or practice, or a Level Editor level: ModAPI.progress_counts); ModAPI reads the
+# progress back from the save file when the level is left.
 func update_save_data():
 	if not ModAPI.progress_saves_allowed():
 		return
 	await super()
 
-# Mod API: Level Editor levels' entries ("custom_..." ids) never go into the save.
+# Mod API: Level Editor levels' entries ("custom_..." ids) never go into the save,
+# and a save that has lost finished levels is never written. A finished level's
+# count only ever goes up in the game, so fewer than the file on disk means the
+# progress in memory was lost (2026-12-15: a bug wrote a new game over a real
+# save); the file and its backups are kept instead. (Deleting your save from the
+# game's settings is therefore refused while modded: do that without mods.)
 func save_data_to_file(save_data):
-	super(_sf_without_custom(save_data))
+	var out = _sf_without_custom(save_data)
+	if _sf_lost_progress(out):
+		return
+	super(out)
 
 func save_data_to_backup(save_data):
-	super(_sf_without_custom(save_data))
+	var out = _sf_without_custom(save_data)
+	if _sf_lost_progress(out):
+		return
+	super(out)
+
+func _sf_lost_progress(save_data) -> bool:
+	if not (save_data is Dictionary) or not FileAccess.file_exists(SAVE_DATA_PATH):
+		return false
+	var f = FileAccess.open(SAVE_DATA_PATH, FileAccess.READ)
+	if f == null:
+		return false
+	var on_disk = f.get_var()
+	f.close()
+	if not (on_disk is Dictionary):
+		return false
+	var kept: = _sf_finished(on_disk)
+	var now: = _sf_finished(save_data)
+	if now >= kept:
+		return false
+	push_error("[Mod API] not saving: %d finished levels in memory, %d in %s" % [now, kept, SAVE_DATA_PATH])
+	ModAPI.note_save_refused(kept, now)
+	return true
+
+# How many times levels and challenges were finished ("..._reunions"), as the
+# game's own stats.levels_completed() counts them.
+func _sf_finished(save_data: Dictionary) -> int:
+	var total: = 0
+	for group in ["level_data", "challenge_data"]:
+		var g = save_data.get(group)
+		if not (g is Dictionary):
+			continue
+		for lid in g:
+			if str(lid).begins_with("custom_") or not (g[lid] is Dictionary):
+				continue
+			for key in g[lid]:
+				if str(key).ends_with("_reunions"):
+					total += int(g[lid][key])
+	return total
 
 func _sf_without_custom(save_data):
 	if not (save_data is Dictionary):

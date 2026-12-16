@@ -59,7 +59,9 @@ var _server := ""
 var _names := {}         # int id -> display name
 var _providers: Array = []
 var _assisted := false
-var _progress_snapshot = null    # Stats.save_data when this scene's run became assisted
+var _save_loaded := false       # the game has loaded the save (SaveAndLoad.save_loaded)
+var _scene_didnt_count := false  # progress stopped counting in this scene (after the save loaded)
+var _refused_shown := false
 var _assist_scene := 0
 var _save_ready_sent := false
 var _registrations := {}     # mod id -> [hook names]
@@ -413,9 +415,11 @@ func game_save_dir() -> String:
 ## Progress counts (saved, and achievements and stats reach Steam), except in an
 ## assisted run (TAS, practice, teleport, dev mode: run_assisted) and in a level
 ## loaded from the player's own files (Level Editor levels, made or downloaded:
-## anyone can build one) or the editor itself. What such a scene changed is
-## undone when it is left, and Level Editor ids ("custom_...") are never written
-## to the save (Mod API's SaveAndLoad link). Level Editor leaderboards don't
+## anyone can build one) or the editor itself. Nothing is saved meanwhile, and
+## when such a scene is left the progress is read back from the save file (which
+## only ever holds counted progress). Level Editor ids ("custom_...") are never
+## written to the save, and a save with fewer finished levels than the one on
+## disk is refused (Mod API's SaveAndLoad link). Level Editor leaderboards don't
 ## depend on this: their uploads go to the board provider (local, level server)
 ## as before; only assisted runs are kept off the server (run_assisted).
 func progress_counts() -> bool:
@@ -434,31 +438,62 @@ func _user_level() -> bool:
 	return path.begins_with("user://") or path.begins_with("res://level_editor/") or cs.get("le_embedded") == true
 
 
-func _snapshot_progress() -> void:
-	var st = get_node_or_null("/root/Stats")
-	var sd = st.get("save_data") if st != null else null
-	_progress_snapshot = sd.duplicate(true) if sd is Dictionary else null
+func _on_save_loaded() -> void:
+	_save_loaded = true
 
 
-func _undo_assisted_progress() -> void:
-	if _progress_snapshot == null:
+# Leaving a scene where progress didn't count: what it changed in memory is
+# replaced by the save file's progress. Never before the game has loaded the
+# save, and never with an empty or unreadable file: then memory is left alone
+# (the save link refuses to write anything that has lost progress anyway).
+# 2026-12-15: this replaces a snapshot taken when progress stopped counting,
+# which could be taken before the save loaded (Practice switched on during the
+# splash) and then wrote a new game over the real save.
+func _reload_uncounted_progress() -> void:
+	if not _scene_didnt_count:
 		return
+	_scene_didnt_count = false
+	var sl = get_node_or_null("/root/SaveAndLoad")
 	var st = get_node_or_null("/root/Stats")
-	var sd = st.get("save_data") if st != null else null
-	if sd is Dictionary:
-		_copy_into(sd, _progress_snapshot)   # in place: the game holds references into it
-	_progress_snapshot = null
+	if not _save_loaded or sl == null or st == null:
+		return
+	var path := str(sl.get("SAVE_DATA_PATH"))
+	if path == "" or not FileAccess.file_exists(path):
+		return
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return
+	var data = f.get_var()
+	f.close()
+	var sd = st.get("save_data")
+	if not (data is Dictionary) or data.is_empty() or not (sd is Dictionary):
+		return
+	for k in data:
+		sd[k] = data[k]
 
 
-static func _copy_into(dst: Dictionary, src: Dictionary) -> void:
-	for k in dst.keys():
-		if not src.has(k):
-			dst.erase(k)
-	for k in src:
-		if dst.get(k) is Dictionary and src[k] is Dictionary:
-			_copy_into(dst[k], src[k])
-		else:
-			dst[k] = src[k]
+## Mod API's SaveAndLoad link calls this when it refuses to write a save that
+## has fewer finished levels than the one on disk (kept = on disk, now = in memory).
+func note_save_refused(kept: int, now: int) -> void:
+	_warn("A save with fewer finished levels (%d) than your save file (%d) was not written." % [now, kept])
+	if _refused_shown or not is_inside_tree():
+		return
+	_refused_shown = true
+	var layer := CanvasLayer.new()
+	layer.layer = 128
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var l := Label.new()
+	l.text = "Mod API: your progress isn't being saved this session (the game lost track of it).\nYour save file is unchanged. Quit and start again."
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	l.position.y = 40
+	l.add_theme_font_size_override("font_size", 28)
+	l.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	layer.add_child(l)
+	get_tree().root.add_child(layer)
+	get_tree().create_timer(15.0, true).timeout.connect(layer.queue_free)
 
 
 ## A mode owns the keyboard now: the game's shortcuts (Ctrl+R) stand down.
@@ -763,14 +798,18 @@ func _physics_process(_delta: float) -> void:
 	var id: int = cs.get_instance_id() if cs != null else 0
 	if id != _assist_scene:
 		_assist_scene = id
-		_undo_assisted_progress()
+		_reload_uncounted_progress()
 		_assisted = false
 		_mark_modded_title(cs)
 		_on_scene_changed(cs)
+	if not _save_loaded:
+		var sl = get_node_or_null("/root/SaveAndLoad")
+		if sl != null and sl.has_signal("save_loaded") and not sl.save_loaded.is_connected(_on_save_loaded):
+			sl.save_loaded.connect(_on_save_loaded)
 	if not _assisted and _assist_now():
 		_assisted = true
-	if _progress_snapshot == null and not progress_counts():
-		_snapshot_progress()
+	if _save_loaded and not _scene_didnt_count and not progress_counts():
+		_scene_didnt_count = true
 
 
 # --- report -----------------------------------------------------------------------
