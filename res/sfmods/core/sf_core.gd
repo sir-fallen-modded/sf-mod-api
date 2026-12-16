@@ -410,10 +410,26 @@ func game_save_dir() -> String:
 	return ""
 
 
-## Progress is saved, except during an assisted run (TAS, practice, teleport, dev
-## mode: run_assisted). What such a run changed is undone when its level is left.
+## Progress counts (saved, and achievements and stats reach Steam), except in an
+## assisted run (TAS, practice, teleport, dev mode: run_assisted) and in a level
+## loaded from the player's own files (Level Editor levels, made or downloaded:
+## anyone can build one) or the editor itself. What such a scene changed is
+## undone when it is left, and Level Editor ids ("custom_...") are never written
+## to the save (Core's SaveAndLoad link).
+func progress_counts() -> bool:
+	return not run_assisted() and not _user_level()
+
+
 func progress_saves_allowed() -> bool:
-	return not run_assisted()
+	return progress_counts()
+
+
+func _user_level() -> bool:
+	var cs = get_tree().current_scene if is_inside_tree() else null
+	if cs == null:
+		return false
+	var path := str(cs.scene_file_path)
+	return path.begins_with("user://") or path.begins_with("res://level_editor/") or cs.get("le_embedded") == true
 
 
 func _snapshot_progress() -> void:
@@ -751,6 +767,7 @@ func _physics_process(_delta: float) -> void:
 		_on_scene_changed(cs)
 	if not _assisted and _assist_now():
 		_assisted = true
+	if _progress_snapshot == null and not progress_counts():
 		_snapshot_progress()
 
 

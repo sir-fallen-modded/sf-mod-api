@@ -25,9 +25,30 @@ func _ready():
 	SAVE_DATA_PATH = real.path_join(id).path_join("dev_game_save_data.dat" if dev_mode == true else "game_save_data.dat")
 	BACKUP_SAVE_DATA_PATH = extra.path_join("dev_" if dev_mode == true else "save_")
 
-# Core: no progress is saved during an assisted run (TAS, practice, teleport,
-# dev mode); SFCore undoes what it changed when the level is left.
+# Core: no progress is saved while it doesn't count (an assisted run such as TAS
+# or practice, or a Level Editor level: SFCore.progress_counts); SFCore undoes
+# what changed when the level is left.
 func update_save_data():
 	if not SFCore.progress_saves_allowed():
 		return
 	await super()
+
+# Core: Level Editor levels' entries ("custom_..." ids) never go into the save.
+func save_data_to_file(save_data):
+	super(_sf_without_custom(save_data))
+
+func save_data_to_backup(save_data):
+	super(_sf_without_custom(save_data))
+
+func _sf_without_custom(save_data):
+	if not (save_data is Dictionary):
+		return save_data
+	var out: Dictionary = save_data.duplicate(false)
+	for group in ["challenge_data", "level_data"]:
+		if out.get(group) is Dictionary:
+			var g: Dictionary = out[group].duplicate(false)
+			for k in g.keys():
+				if str(k).begins_with("custom_"):
+					g.erase(k)
+			out[group] = g
+	return out

@@ -1034,6 +1034,8 @@
       "script": "res://sfmods/core/ext/save_and_load/save_and_load.gd",
       "overrides": [
         "_ready",
+        "save_data_to_backup",
+        "save_data_to_file",
         "update_save_data"
       ],
       "vanilla_methods": [
