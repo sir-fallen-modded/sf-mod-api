@@ -21,8 +21,8 @@ Fallen gave permission to publish them here.
   bottom of every chain (`res/sfmods/modapi/ext/`, generated).
 - **Bhop Fix, built in.** A quick tap of jump always gives a short jump, even
   when the press and release land in the same frame. This fixes a bug in the
-  original game, so it is always on, with no toggle. The old `bhop_fix` mod is
-  retired.
+  original game, so it is always on, with no toggle (the old `bhop_fix` mod is
+  gone).
 - **Paid-DLC guard.** On every scene change, Mod API puts the Phoenix DLC, its door
   and the gold armour back to what Steam says this account owns. No mod can
   unlock paid DLC.
@@ -78,7 +78,7 @@ the public release.
 
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes to Mod API's safety parts (Steam
 gate routing, paid-DLC guard) get the closest review. Mod rules:
-[MOD_RULES.md](../../sf-mods-index/MOD_RULES.md).
+[MOD_RULES.md](../../sf-mod-manager/index/MOD_RULES.md).
 
 ## Licence
 

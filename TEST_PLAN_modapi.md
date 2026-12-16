@@ -21,7 +21,7 @@ engine is in the Uncapped FPS mod now). `items/le_ball_top.gd` ships in Mod API.
 
 ### C2. All of Frogorian's mods together (UNTESTED)
 - [ ] All five on. Load order in the report:
-      `core, level_editor, practice, tas, uncapped_fps, unlock_everything`
+      `modapi, level_editor, practice, tas, uncapped_fps`
       (by id now: the old `order` numbers are gone, SPEC 15.6). Each mod's own
       TEST_PLAN still passes with the others on.
 - [ ] Pause menu: Customization, TAS, Level Editor, Mods.
