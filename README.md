@@ -1,14 +1,6 @@
 # Sir Fallen Mod API
 
-The part of Sir Fallen modding that every mod builds on. Always on, hidden in
-the manager, and shipped inside the [mod manager](https://github.com/sir-fallen-modded/sf-mod-manager/blob/main/README.md)
-(it is never in the mod list and can't be added from a file).
-
-Repo: https://github.com/sir-fallen-modded/sf-mod-api
-
-**Permission:** Mod API contains changes to Sir Fallen's own scripts, and two of
-them whole (`levels/level_base.gd`, `levels/level.gd`). The developer of Sir
-Fallen gave permission to publish them here.
+The part of Sir Fallen modding that every mod builds on. Always on and shipped inside the [mod manager](https://github.com/sir-fallen-modded/sf-mod-manager/blob/main/README.md).
 
 ## What it does
 
@@ -63,14 +55,6 @@ To change a generated file, change `sf-sdk/tools/convert_rules.json` (or
 Test in the game through the manager. Modded play uses your real save (see
 "Testing in the game safely" in [sf-sdk/CONTRIBUTING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/CONTRIBUTING.md)).
 
-## Status
-
-SF API 2, tested in the game. Frogorian's mods are on the SF API now:
-the stub autoloads (`TASManager`, `PracticeMode`, `SFUncappedFps`), the v1
-bridge and `subtick.gd` (now in Uncapped FPS) are gone. Mods made for the old
-Mod API (sf_api 1) still load but register nothing. Version stays `1.0.0` until
-the public release.
-
 ## Contributing and rules
 
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes to Mod API's safety parts (Steam
@@ -79,7 +63,4 @@ gate routing, paid-DLC guard) get the closest review. Mod rules:
 
 ## Licence
 
-This project's own code is MIT. See [LICENSE](LICENSE). Mod API also contains code
-from Sir Fallen's own scripts: that code is the developer's, published with their
-permission, and is **not** relicensed under MIT. See [NOTICE.md](NOTICE.md) for
-which files that covers.
+This project's own code is MIT. See [LICENSE](LICENSE).
