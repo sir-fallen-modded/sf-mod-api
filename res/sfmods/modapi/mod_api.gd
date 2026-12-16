@@ -415,7 +415,9 @@ func game_save_dir() -> String:
 ## loaded from the player's own files (Level Editor levels, made or downloaded:
 ## anyone can build one) or the editor itself. What such a scene changed is
 ## undone when it is left, and Level Editor ids ("custom_...") are never written
-## to the save (Mod API's SaveAndLoad link).
+## to the save (Mod API's SaveAndLoad link). Level Editor leaderboards don't
+## depend on this: their uploads go to the board provider (local, level server)
+## as before; only assisted runs are kept off the server (run_assisted).
 func progress_counts() -> bool:
 	return not run_assisted() and not _user_level()
 
