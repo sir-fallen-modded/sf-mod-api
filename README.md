@@ -16,7 +16,7 @@ Fallen gave permission to publish them here.
   providers, the player tick owner, modes and assisted runs, pause-menu buttons,
   respawn handlers, settings rows, exclusive screens, leaderboard providers,
   claims and reserved actions. Mods use it instead of patching the same spots.
-  Details: [sf-sdk/DESIGN.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/DESIGN.md) and SPEC section 3.
+  Details: [sf-sdk/DESIGN.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/DESIGN.md) and [SPEC section 3](https://github.com/sir-fallen-modded/sf-sdk/blob/main/docs/SPEC.md#3-the-sf-api).
 - **Shared game-script changes** from the level editor fork, as links at the
   bottom of every chain (`res/sfmods/modapi/ext/`, generated).
 - **Bhop Fix, built in.** A quick tap of jump always gives a short jump, even
