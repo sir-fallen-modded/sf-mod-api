@@ -42,7 +42,6 @@ res/levels/level_base.gd      full replacements of two class_name scripts: GENER
 res/levels/level.gd
 res/items/le_ball_top.gd      the jumpable cannonball's top (level editor levels; Mod API's cannon_ball link loads it)
 scan_allow.json               Frogorian's allow list for Mod API's own scan
-CONVERT_REPORT.md             what `sfmod convert` made; read the "manual" lines
 ```
 
 ## Build and test
@@ -61,14 +60,12 @@ manager, so a Mod API change reaches players as a manager release.
 To change a generated file, change `sf-sdk/tools/convert_rules.json` (or
 `tools/resolved/`) and run `convert` again.
 
-Test in the game through a `next` edition manager. Modded play has its own save
-(see "Testing in the game safely" in
-[sf-sdk/CONTRIBUTING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/CONTRIBUTING.md)). Steps:
-[sf-sdk/TEST_PLAN.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/TEST_PLAN.md).
+Test in the game through the manager. Modded play uses your real save (see
+"Testing in the game safely" in [sf-sdk/CONTRIBUTING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/CONTRIBUTING.md)).
 
 ## Status
 
-SF API 2 written; not yet run in the game. Frogorian's mods are on the SF API now:
+SF API 2, tested in the game. Frogorian's mods are on the SF API now:
 the stub autoloads (`TASManager`, `PracticeMode`, `SFUncappedFps`), the v1
 bridge and `subtick.gd` (now in Uncapped FPS) are gone. Mods made for the old
 Mod API (sf_api 1) still load but register nothing. Version stays `1.0.0` until
