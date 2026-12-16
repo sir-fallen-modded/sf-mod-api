@@ -80,7 +80,7 @@ func _on_recieved_results(result):
 		var unmodified_score = float(i.score) / 1000
 
 		list_index += 1
-		add_score_item(SFCore.persona_name(i.steam_id), Utils.format_time(unmodified_score))
+		add_score_item(ModAPI.persona_name(i.steam_id), Utils.format_time(unmodified_score))
 
 	if _player_item != null:
 		_center_scroll_on(_player_item)

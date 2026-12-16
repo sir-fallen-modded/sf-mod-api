@@ -49,7 +49,7 @@ func _on_recieved_results(result):
 		var unmodified_score = float(i.score) / 1000
 
 
-		var display_name: String = _chained_names(i.get("details", [])) if _chained else str(SFCore.persona_name(i.steam_id))
+		var display_name: String = _chained_names(i.get("details", [])) if _chained else str(ModAPI.persona_name(i.steam_id))
 
 
 		if _chained:

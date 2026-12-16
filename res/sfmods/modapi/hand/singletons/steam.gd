@@ -1,5 +1,5 @@
 extends "res://singletons/steam.gd"
-## Core's extension of GlobalSteam (written by hand; the fork's steam.gd was a
+## Mod API's extension of GlobalSteam (written by hand; the fork's steam.gd was a
 ## stub, so there is nothing to convert).
 ##
 ## Chain at runtime:  SFBoot gate (outermost, blocks Steam writes)  ->  this  ->  game steam.gd
@@ -9,7 +9,7 @@ extends "res://singletons/steam.gd"
 ## upload methods below to this script ("delegated"): they must never call
 ## super for a board no mod claims, because super is the game's Steam upload.
 ##
-## Boards a mod claims (SFCore.register_board_provider) never reach Steam: the
+## Boards a mod claims (ModAPI.register_board_provider) never reach Steam: the
 ## level editor's shared levels keep their leaderboards on the Pi. Any other
 ## board whose name starts with "custom" (a level made with a mod) is answered
 ## empty here, because the game's find_leaderboard() would otherwise *create*
@@ -19,7 +19,7 @@ extends "res://singletons/steam.gd"
 ## doesn't); these are 3.000.007's.
 
 func _sf_provider(board) -> Object:
-	return SFCore.board_provider(str(board))
+	return ModAPI.board_provider(str(board))
 
 
 func _sf_modded_board(board) -> bool:

@@ -10,7 +10,7 @@ extends RefCounted
 ##   ExportCompat.override_parents(path) parents of nodes a scene overrides inside instances
 ##   ExportCompat.script_constants(sc)   a script's constants, its base scripts' too
 
-const LEVELS_JSON := "res://sfmods/core/game_levels.json"   # made by `sfmod convert` from the decompile
+const LEVELS_JSON := "res://sfmods/modapi/game_levels.json"   # made by `sfmod convert` from the decompile
 
 static var _names = null
 
@@ -63,9 +63,9 @@ static func _state(path: String) -> SceneState:
 	return ps.get_state() if ps is PackedScene else null
 
 
-## A script's constants, those of the scripts it extends included. Core extends
+## A script's constants, those of the scripts it extends included. Mod API extends
 ## some game scripts (items/spikes.gd, items/spring.gd ...): load() and
-## get_script() then give Core's extension, and its own constant map lacks the
+## get_script() then give Mod API's extension, and its own constant map lacks the
 ## game's (spikes' "sprites": the Art Studio found no spikes, 2026-12-08).
 ##   ExportCompat.script_constants(script)   {name: value}, nearest script first
 static func script_constants(sc: Script) -> Dictionary:

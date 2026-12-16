@@ -1,5 +1,5 @@
 extends Node
-## Leaderboards kept on this PC, for levels that mods add (SFCore.claim_local_boards).
+## Leaderboards kept on this PC, for levels that mods add (ModAPI.claim_local_boards).
 ## Steam's find_leaderboard() is find-OR-CREATE, so a modded level's board must
 ## never reach it: this answers them from user://sfmods_local_scores.json (in the
 ## modded save folder) instead. Your best time per board; your row carries your

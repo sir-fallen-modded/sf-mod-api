@@ -9,5 +9,5 @@ extends "res://items/book.gd"
 
 @warning_ignore("unused_parameter")
 func _physics_process(delta):
-	# Core: the same spin at any tick rate (it turns once per tick; SFCore.tick_mult).
-	sprite.rotate(rotation_amount / SFCore.tick_mult())
+	# Mod API: the same spin at any tick rate (it turns once per tick; ModAPI.tick_mult).
+	sprite.rotate(rotation_amount / ModAPI.tick_mult())

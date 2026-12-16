@@ -35,7 +35,7 @@ func _on_body_entered(body):
 		@warning_ignore("narrowing_conversion")
 		Sounds.play_sfx("bark_twice", randf_range(0.7, 1.2), -25)
 
-# Core: the game's challenge_finish.tscn has no Akamaru sprite (the fork added
+# Mod API: the game's challenge_finish.tscn has no Akamaru sprite (the fork added
 # it to the scene); make one when a level asks for him.
 func _sf_dog_sprite():
 	var dog = get_node_or_null("akamaru_sprite")

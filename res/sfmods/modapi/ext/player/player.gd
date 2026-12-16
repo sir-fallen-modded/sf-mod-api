@@ -7,7 +7,7 @@
 # if the Steam build changed one of them, the loader reports it as drift.
 extends "res://player/player.gd"
 
-const TASInputRecord = preload("res://sfmods/core/tas_actions.gd")
+const TASInputRecord = preload("res://sfmods/modapi/tas_actions.gd")
 
 # CUSTOM BUILD: an editor level can turn the double jump off (LevelBase sets
 # this from the level's "le_no_double_jump" meta). Landing and wall sliding
@@ -59,13 +59,13 @@ var _tas_c_floor_angle: = 0.0
 var _sprite_tweens: Array = []
 
 func _tas_down(action_name: String, enum_val: int) -> bool:
-	# Core: an input provider (TAS) answers first, then the keyboard (SFCore.action_down).
-	return SFCore.action_down(action_name)
+	# Mod API: an input provider (TAS) answers first, then the keyboard (ModAPI.action_down).
+	return ModAPI.action_down(action_name)
 
 func _tas_just_pressed(action_name: String, enum_val: int) -> bool:
-	# Core: an input provider (TAS) first, then the player tick owner
+	# Mod API: an input provider (TAS) first, then the player tick owner
 	# (Uncapped FPS's sub-tick engine), then the keyboard (SPEC 3.3).
-	var r = SFCore.provider_answer("action_just_pressed", [action_name])
+	var r = ModAPI.provider_answer("action_just_pressed", [action_name])
 	if r == null:
 		r = _sf_owner_answer("action_just_pressed", [action_name])
 	if r != null:
@@ -73,9 +73,9 @@ func _tas_just_pressed(action_name: String, enum_val: int) -> bool:
 	return Input.is_action_just_pressed(action_name) or Input.is_action_just_pressed("controller_" + action_name)
 
 func _tas_just_released(action_name: String, enum_val: int) -> bool:
-	# Core: an input provider (TAS) first, then the player tick owner
+	# Mod API: an input provider (TAS) first, then the player tick owner
 	# (Uncapped FPS's sub-tick engine), then the keyboard (SPEC 3.3).
-	var r = SFCore.provider_answer("action_just_released", [action_name])
+	var r = ModAPI.provider_answer("action_just_released", [action_name])
 	if r == null:
 		r = _sf_owner_answer("action_just_released", [action_name])
 	if r != null:
@@ -87,22 +87,22 @@ func _physics_process(delta):
 		velocity = Vector2.ZERO
 		_sf_tick_leave()
 		return
-	# Core: mods hook every player tick (SFCore.before_player_tick / after_player_tick).
-	SFCore.before_player_tick.emit(self, delta)
-	# Core: a mod that owns the player tick (Uncapped FPS's sub-tick engine, SPEC 3.4)
+	# Mod API: mods hook every player tick (ModAPI.before_player_tick / after_player_tick).
+	ModAPI.before_player_tick.emit(self, delta)
+	# Mod API: a mod that owns the player tick (Uncapped FPS's sub-tick engine, SPEC 3.4)
 	# runs it instead of the game's state function. Otherwise the game's own code below.
-	var sf_owner = SFCore.player_tick_owner()
+	var sf_owner = ModAPI.player_tick_owner()
 	if sf_owner != null and sf_owner.tick_active(self):
 		_sf_tick_on = true
 		sf_owner.player_tick(self, delta)
-		SFCore.after_player_tick.emit(self, delta)
+		ModAPI.after_player_tick.emit(self, delta)
 		return
 	_sf_tick_leave()
 	current_velocity = abs(velocity.x)
 	var callable = Callable(self, state)
 	callable.call(delta)
 	_apply_chain_leash(delta)
-	SFCore.after_player_tick.emit(self, delta)
+	ModAPI.after_player_tick.emit(self, delta)
 
 func tas_set_contact_override(f: bool, w: bool, c: bool, wall_n: Vector2, ice: bool, angle: float) -> void :
 	_tas_contact_active = true
@@ -166,7 +166,7 @@ func _floor_is_ice() -> bool:
 	return tas_on_ice_now()
 
 func move_state(delta):
-	# Core: split at move_and_slide() so Uncapped FPS can spread the move over
+	# Mod API: split at move_and_slide() so Uncapped FPS can spread the move over
 	# the tick (its sub-tick engine, SPEC 3.4). Back to back, the halves are this function.
 	_move_pre(delta)
 	if _mv_moves:
@@ -175,7 +175,7 @@ func move_state(delta):
 	_move_post()
 
 func _move_pre(delta):
-	_le_spring_drag(delta)  # Core: see _le_spring_drag
+	_le_spring_drag(delta)  # Mod API: see _le_spring_drag
 	apply_gravity(delta)
 	var input_axis = get_input_axis()
 
@@ -248,8 +248,8 @@ func _sand_pre(delta):
 	jump_check()
 
 func get_input_axis():
-	# Core: an input provider (TAS) answers first (SFCore.provider_answer).
-	var r = SFCore.provider_answer("axis", ["left", "right"])
+	# Mod API: an input provider (TAS) answers first (ModAPI.provider_answer).
+	var r = ModAPI.provider_answer("axis", ["left", "right"])
 	if r != null:
 		return signi(r)
 	var input_axis = 0
@@ -263,7 +263,7 @@ func apply_acceleration(delta, input_axis):
 	# CUSTOM BUILD: ice is resolved through _floor_is_ice() so a restored save
 	# state answers from the snapshot -- slide collisions are engine objects and
 	# are still the pre-teleport ones on the frame a state is loaded.
-	# Core: exactly the game's test (see apply_friction).
+	# Mod API: exactly the game's test (see apply_friction).
 	if _on_floor() and (get_slide_collision_count() > 0 or _tas_contact_active) and (force_ice or _floor_is_ice()):
 		velocity.x = move_toward(velocity.x, input_axis * max(ice_max_velocity, max_velocity), ice_acceleration * delta)
 		return
@@ -279,7 +279,7 @@ func apply_acceleration(delta, input_axis):
 func apply_friction(delta):
 	if _on_floor() || state == "sand_state":
 		# CUSTOM BUILD: see apply_acceleration() -- same reason.
-		# Core: exactly the game's test -- ice only with a floor collision to stand on
+		# Mod API: exactly the game's test -- ice only with a floor collision to stand on
 		# (or a TAS save state's recorded contact).
 		if (get_slide_collision_count() > 0 or _tas_contact_active) and (force_ice or _floor_is_ice()):
 			velocity.x = move_toward(velocity.x, max(ice_max_velocity, max_velocity) * sign(velocity.x + last_facing), ice_acceleration * delta)
@@ -333,7 +333,7 @@ func jump_check():
 		# CUSTOM BUILD: see le_no_double_jump
 		if le_no_double_jump and not double_jump:
 			sprite.modulate = double_jump_color
-		# Core: the game's short-hop cut first, in the game's order.
+		# Mod API: the game's short-hop cut first, in the game's order.
 		_apply_jump_release_cut()
 		if _tas_just_pressed("jump", TASInputRecord.Actions.JUMP) and double_jump:
 			jump(jump_force * partial_jump_multiplier)
@@ -352,7 +352,7 @@ func jump_check():
 # Calling this right after every jump() (grounded or airborne) lets a
 # same-frame release cut the jump short no matter which branch produced it.
 func _apply_jump_release_cut(_after_jump := false) -> void:
-	# Core: the Bhop Fix is built into Core (always on; the old Bhop Fix mod is
+	# Mod API: the Bhop Fix is built into Mod API (always on; the old Bhop Fix mod is
 	# retired). jump_check calls this with true right after every jump, so a
 	# release in the same frame as the press still cuts the jump short; the
 	# game's own short-hop cut (no argument) runs where the game has it.
@@ -385,7 +385,7 @@ func drop_check():
 		_sf_start(drop_timer)
 
 func _tas_suppress_visual_tweens() -> bool:
-	return SFCore.suppress_visual_tweens()
+	return ModAPI.suppress_visual_tweens()
 
 func _track_sprite_tween(t: Tween) -> void :
 	_sprite_tweens.append(t)
@@ -641,7 +641,7 @@ func _le_aimed_spring(area) -> void:
 	# a sideways launch would otherwise be capped at running speed at once
 	var before: float = max_velocity
 	max_velocity = maxf(max_velocity, absf(velocity.x))
-	# Core: with the spring's "Sideways launch raises max speed" off (level editor,
+	# Mod API: with the spring's "Sideways launch raises max speed" off (level editor,
 	# meta le_no_speed) the lift fades in the air (_le_spring_drag)
 	_le_drag_to = maxf(before, default_max_velocity) if area.get_meta("le_no_speed", false) else -1.0
 	if bounce < 200:
@@ -670,7 +670,7 @@ func _input(event):
 	# releases and every other event delivered in the same physics frame.
 	# (Hand-merged 2026-12-06: the game's 3.000.009 version, which dropped the
 	# PlayerMenu check, plus the fork's TAS branch.)
-	if SFCore.input_active():
+	if ModAPI.input_active():
 		if not (event is InputEventAction and event.pressed):
 			return
 		var tas_act: bool = event.action == "action"
@@ -704,7 +704,7 @@ func _input(event):
 		await timer.timeout
 		interacting = false
 
-# --- Core: the player tick owner (SFCore.set_player_tick_owner, SPEC 3.4) ---------
+# --- Mod API: the player tick owner (ModAPI.set_player_tick_owner, SPEC 3.4) ---------
 # Uncapped FPS's sub-tick engine owns the tick above 60 FPS. These are the
 # player's side of it; the stable names the owner calls are _move_pre/_move_post,
 # _sand_pre, _wall_pre/_wall_post, _slope_pre/_slope_post, _mv_moves, _sf_k,
@@ -724,7 +724,7 @@ func _sf_tick_leave() -> void:
 	if not _sf_tick_on:
 		return
 	_sf_tick_on = false
-	var o = SFCore.player_tick_owner()
+	var o = ModAPI.player_tick_owner()
 	if o != null:
 		o.player_tick_leave(self)
 
@@ -732,13 +732,13 @@ func _sf_tick_leave() -> void:
 func _sf_owner_answer(method: String, args: Array):
 	if not _sf_tick_on:
 		return null
-	var o = SFCore.player_tick_owner()
+	var o = ModAPI.player_tick_owner()
 	if o == null:
 		return null
 	return o.callv(method, [self] + args)
 
 func _sf_start(t: Timer) -> void:
-	var o = SFCore.player_tick_owner()
+	var o = ModAPI.player_tick_owner()
 	if o != null and o.start_timer(self, t):
 		return
 	t.start()
@@ -749,7 +749,7 @@ func _sf_bonus_left(t: Timer) -> float:
 		return float(r)
 	return t.time_left
 
-# --- Core: sideways springs with "Sideways launch raises max speed" off ---------
+# --- Mod API: sideways springs with "Sideways launch raises max speed" off ---------
 # A spring the level editor turned sideways launches the knight along its face
 # and lifts max speed to the launch speed (_le_aimed_spring). With the option off
 # (meta le_no_speed) the lift fades instead: in the air, max speed slides back to

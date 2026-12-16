@@ -90,7 +90,7 @@ func restore_level_run(level) -> bool:
 	# saved entry is left untouched rather than erased, so the real run is still
 	# there when TAS is switched off (LevelBase also stops writing it while TAS
 	# is enabled).
-	if SFCore.input_active():
+	if ModAPI.input_active():
 		return false
 
 	var d = save_data.get("level_runs", {}).get(key, null)
@@ -125,10 +125,10 @@ func restore_level_run(level) -> bool:
 	_apply_level_meta(level, d.get("meta_data", {}))
 	return true
 
-# Core: the custom armour picture is the player's, in the real save folder
-# (SFCore.game_save_dir()) when the launch plays on the real save.
+# Mod API: the custom armour picture is the player's, in the real save folder
+# (ModAPI.game_save_dir()) when the launch plays on the real save.
 func check_custom_texture():
-	var real: String = SFCore.game_save_dir()
+	var real: String = ModAPI.game_save_dir()
 	if real == "":
 		return super()
 	save_data["armors"]["custom"] = false

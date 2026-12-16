@@ -33,9 +33,9 @@ func _ready():
 
 func change_pause():
 	self.paused = !paused
-	# Core: overlays mods draw in the screen corners hide while this is open
-	# (SFCore.pause_menu_open).
-	SFCore.pause_menu_open = paused
+	# Mod API: overlays mods draw in the screen corners hide while this is open
+	# (ModAPI.pause_menu_open).
+	ModAPI.pause_menu_open = paused
 	if paused:
 		_update_multiplayer_buttons()
 		_update_set_portal_button()
@@ -46,8 +46,8 @@ func change_pause():
 		_update_guide()
 		_sf_update_mod_buttons()
 		_sf_fit_buttons()
-		# Core: mods hear the pause menu opened (SFCore.pause_menu_opened).
-		SFCore.pause_menu_opened.emit(self)
+		# Mod API: mods hear the pause menu opened (ModAPI.pause_menu_opened).
+		ModAPI.pause_menu_opened.emit(self)
 
 
 		if _freeze:
@@ -59,7 +59,7 @@ func change_pause():
 		_freeze = true
 
 func _update_multiplayer_buttons():
-	# Core: multiplayer is off while modded, so both entries stay hidden.
+	# Mod API: multiplayer is off while modded, so both entries stay hidden.
 	multiplayer_button.hide()
 	leave_multiplayer_button.hide()
 
@@ -101,8 +101,8 @@ func _leave_for_editor(scene_path: String, script_path: String) -> void:
 	if scr == null or not scr.can_instantiate():
 		push_error("Level editor script failed to load; see the errors above.")
 		return
-	# Core: TAS, practice and the other modes stand down (SFCore.stop_modes).
-	SFCore.stop_modes()
+	# Mod API: TAS, practice and the other modes stand down (ModAPI.stop_modes).
+	ModAPI.stop_modes()
 	change_pause()
 	get_tree().change_scene_to_file(scene_path)
 
@@ -126,9 +126,9 @@ func _on_back_to_editor_pressed():
 	Engine.set_meta("le_open", str(lvl.scene_file_path) if lvl != null else "")
 	_leave_for_editor("res://level_editor/level_editor.tscn", "res://level_editor/level_editor.gd")
 
-# Core: the buttons mods add with SFCore.add_pause_button(mod_id, label,
+# Mod API: the buttons mods add with ModAPI.add_pause_button(mod_id, label,
 # callable, order, shown), made here next to Customization in their order, then
-# Core's "Mods" button last. (The fork had TAS and Level Editor buttons in
+# Mod API's "Mods" button last. (The fork had TAS and Level Editor buttons in
 # pause_menu.tscn; those mods now add theirs through the SF API.)
 var _sf_mod_buttons: Array = []
 
@@ -137,7 +137,7 @@ func _sf_add_mod_buttons() -> void:
 	if after == null:
 		return
 	var i: = 0
-	for e in SFCore.pause_buttons():
+	for e in ModAPI.pause_buttons():
 		var bname: = "sf_pause_%s_%d" % [str(e["mod"]), i]
 		i += 1
 		if after.get_parent().get_node_or_null(bname) != null:
@@ -161,8 +161,8 @@ func _on_sf_pause_button_pressed(c: Callable) -> void:
 	else:
 		c.call()
 
-# Core: "Mods" opens the pages that say what each active mod does and its keys
-# (res://sfmods/core/mods_menu.gd). The script is loaded by path here, never
+# Mod API: "Mods" opens the pages that say what each active mod does and its keys
+# (res://sfmods/modapi/mods_menu.gd). The script is loaded by path here, never
 # preloaded, so a problem in it can't stop the pause menu loading.
 var _sf_mods_button = null
 var _sf_mods_menu = null
@@ -170,9 +170,9 @@ var _sf_mods_menu = null
 func _sf_add_mods_menu(after) -> void:
 	if after.get_parent().get_node_or_null("mods_button") != null:
 		return
-	var scr = load("res://sfmods/core/mods_menu.gd")
+	var scr = load("res://sfmods/modapi/mods_menu.gd")
 	if scr == null or not scr.can_instantiate():
-		push_error("Core's Mods menu failed to load; see the errors above.")
+		push_error("Mod API's Mods menu failed to load; see the errors above.")
 		return
 	var b = after.duplicate(14)
 	b.name = "mods_button"
@@ -189,7 +189,7 @@ func _sf_add_mods_menu(after) -> void:
 	# later than both, so the page hides it while it is open.
 	move_child(menu, transition.get_index())
 	menu.hide_while_open = [_guide_panel]
-	menu.setup(SFCore.active_mods())
+	menu.setup(ModAPI.active_mods())
 	menu.closed.connect(_on_sf_mods_menu_closed)
 	_sf_mods_menu = menu
 
@@ -212,7 +212,7 @@ func _on_sf_mods_menu_closed() -> void:
 		_sf_mods_button.grab_focus()
 	transition.fade_in()
 
-# Core: a mod's button shows only while its "shown" callable (if it gave one)
+# Mod API: a mod's button shows only while its "shown" callable (if it gave one)
 # says so, checked each time the menu opens.
 func _sf_update_mod_buttons() -> void:
 	for pair in _sf_mod_buttons:
@@ -220,7 +220,7 @@ func _sf_update_mod_buttons() -> void:
 		if is_instance_valid(pair[0]):
 			pair[0].visible = not shown.is_valid() or bool(shown.call())
 
-# Core: mods' buttons make the list longer. When it would reach the Helpful
+# Mod API: mods' buttons make the list longer. When it would reach the Helpful
 # Guide box (bottom left), the buttons move closer together; if that is still
 # not enough, the box moves to the bottom right corner. Measured a frame
 # later, once both have their new sizes.

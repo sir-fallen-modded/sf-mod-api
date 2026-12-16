@@ -20,7 +20,7 @@ const TAS_RESERVED_ACTIONS: = [
 
 # True while a mode owns the keyboard and vanilla shortcuts must stand down.
 func tas_or_practice_active() -> bool:
-	return SFCore.modes_own_keyboard()
+	return ModAPI.modes_own_keyboard()
 
 func set_keybindings() -> void :
 	_migrate_bindings()
@@ -39,8 +39,8 @@ func set_keybindings() -> void :
 	# The action itself is kept (created if missing) because call sites still do
 	# is_action_pressed("countdown") and Godot errors on an unknown action --
 	# it just ends up with no events bound, so it can never fire.
-	# Core: the actions every active mod reserved (manifest reserved_actions).
-	for reserved in SFCore.reserved_actions():
+	# Mod API: the actions every active mod reserved (manifest reserved_actions).
+	for reserved in ModAPI.reserved_actions():
 		if not InputMap.has_action(reserved):
 			InputMap.add_action(reserved)
 		InputMap.action_erase_events(reserved)

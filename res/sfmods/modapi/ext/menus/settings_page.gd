@@ -9,12 +9,12 @@ extends "res://menus/settings_page.gd"
 
 
 
-# Core: rows a mod adds to this page with SFCore.add_settings(page_id, owner, specs).
+# Mod API: rows a mod adds to this page with ModAPI.add_settings(page_id, owner, specs).
 # The game's rows read and write Utils; a mod's rows read and write the mod's own
 # object (spec["owner"]), which saves them itself.
 func _specs() -> Array:
 	var s: Array = super()
-	s.append_array(SFCore.settings_rows(page_id))
+	s.append_array(ModAPI.settings_rows(page_id))
 	return s
 
 func _build_row(grid: GridContainer, spec: Dictionary) -> Control:
@@ -58,7 +58,7 @@ func _build_row(grid: GridContainer, spec: Dictionary) -> Control:
 	return null
 
 func _apply(key: String, value) -> void :
-	var obj = SFCore.settings_owner(key)
+	var obj = ModAPI.settings_owner(key)
 	if obj == null:
 		super(key, value)
 		return

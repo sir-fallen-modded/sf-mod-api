@@ -1,7 +1,7 @@
 extends Node
-## Sir Fallen Core -- autoloaded as SFCore, right after SFBoot and before the
+## Sir Fallen Mod API -- autoloaded as ModAPI, right after SFBoot and before the
 ## game's own autoloads. This is the SF API (sf_api 2, SPEC.md section 3): the
-## one place mods and Core's own game-script changes talk to each other.
+## one place mods and Mod API's own game-script changes talk to each other.
 ##
 ## How a mod uses it: from its own autoload's _ready(), register what it does.
 ## Every registration takes the mod's id first, so the loader report can say
@@ -28,7 +28,7 @@ extends Node
 ## here writes to Steam; the loader's gate stops Steam writes anyway.
 
 const VERSION := "1.0.0"
-## The SF API level. Matches sf_api in Core's manifest; a mod needing more is refused.
+## The SF API level. Matches sf_api in Mod API's manifest; a mod needing more is refused.
 const API := 2
 ## Paid DLC (SPEC 3.7). The gold armour is the Supporter DLC's (the game's
 ## neverknow_splash.check_dlc). Whether to guard it is still a question for
@@ -98,7 +98,7 @@ func _ready() -> void:
 	_load_hud_choice()
 	# the opening title: caught as its logo is made, before anything is drawn
 	get_tree().node_added.connect(_on_node_added)
-	# SFCore is an early autoload: when this runs, the game's own autoloads
+	# ModAPI is an early autoload: when this runs, the game's own autoloads
 	# aren't in the tree yet. Wait a frame for them.
 	_after_autoloads.call_deferred()
 	get_tree().create_timer(2.0, true).timeout.connect(_report_startup)
@@ -110,11 +110,11 @@ func _after_autoloads() -> void:
 	if utils != null and "always_online" in utils:
 		utils.always_online = false
 	# Mods made for sf_api 1 (the friends test) don't register with the SF API,
-	# and the stubs and bridge they needed are gone: they load, but Core's
+	# and the stubs and bridge they needed are gone: they load, but Mod API's
 	# hooks don't reach them.
 	for m in _mod_list:
-		if int(m.get("manifest", 1)) < 2 and str(m.get("type", "code")) == "code" and str(m.get("id", "")) != "core":
-			_warn("%s is made for the old Core (sf_api 1): it registers nothing with the SF API" % str(m.get("id", "")))
+		if int(m.get("manifest", 1)) < 2 and str(m.get("type", "code")) == "code" and str(m.get("id", "")) != "modapi":
+			_warn("%s is made for the old Mod API (sf_api 1): it registers nothing with the SF API" % str(m.get("id", "")))
 
 
 # --- mods and config (3.1) ------------------------------------------------------
@@ -153,7 +153,7 @@ func claim_owner(claim: String) -> String:
 	return str(_claims.get(claim, ""))
 
 
-## Game actions whose keys mods freed for their own hotkeys (Core's Utils link
+## Game actions whose keys mods freed for their own hotkeys (Mod API's Utils link
 ## erases their key events after every bind pass).
 func reserved_actions() -> Array:
 	return _reserved.duplicate()
@@ -208,7 +208,7 @@ func _yes(v) -> bool:
 func _warn(text: String) -> void:
 	if not _warnings.has(text):
 		_warnings.append(text)
-		push_warning("[SFCore] " + text)
+		push_warning("[ModAPI] " + text)
 	_queue_report()
 
 
@@ -251,7 +251,7 @@ func keyboard_locked() -> bool:
 
 
 ## The first non-null answer of the active providers to method(args), or null.
-## Core's player link uses this to put the tick owner between providers and Input.
+## Mod API's player link uses this to put the tick owner between providers and Input.
 func provider_answer(method: String, args: Array):
 	for p in _active_providers():
 		var r = p.callv(method, args)
@@ -400,7 +400,7 @@ func _assist_now() -> bool:
 # Modded play uses the player's real save (%APPDATA%\SirFallen): progress and
 # unlocks count, achievements and stats reach Steam (the loader's gate), and
 # leaderboards stay blocked. user:// is the mods' own data folder; the save and
-# settings paths are moved to the real folder by Core's SaveAndLoad link.
+# settings paths are moved to the real folder by Mod API's SaveAndLoad link.
 
 ## The real save folder (absolute), or "" when the game's save stays in user://
 ## (an agent's test launch).
@@ -415,7 +415,7 @@ func game_save_dir() -> String:
 ## loaded from the player's own files (Level Editor levels, made or downloaded:
 ## anyone can build one) or the editor itself. What such a scene changed is
 ## undone when it is left, and Level Editor ids ("custom_...") are never written
-## to the save (Core's SaveAndLoad link).
+## to the save (Mod API's SaveAndLoad link).
 func progress_counts() -> bool:
 	return not run_assisted() and not _user_level()
 
@@ -478,13 +478,13 @@ func stop_modes() -> void:
 
 # --- settings rows from mods (3.6, unchanged) ---------------------------------------
 # A mod adds rows to one of the game's settings pages ("display", "gameplay"):
-#   SFCore.add_settings("display", self, [
+#   ModAPI.add_settings("display", self, [
 #       {"type": "option", "label": "Frame Rate", "key": "sf_frame_rate", "items": [...]},
 #       {"type": "toggle", "label": "Show FPS", "key": "sf_show_fps"},
 #   ])
 # The rows read and write obj.<key> (not Utils), and call obj.settings_changed()
 # after a change, so the mod saves its own settings. Keys must be unique.
-# Core's settings_page.gd extension draws them after the game's rows.
+# Mod API's settings_page.gd extension draws them after the game's rows.
 
 var _settings_rows := {}     # page id -> Array of specs
 var _settings_owners := {}   # key -> the object that holds it
@@ -511,7 +511,7 @@ func settings_owner(key: String) -> Object:
 # --- pause menu buttons, respawns, exclusive screens (3.6) --------------------------
 
 var _pause_buttons: Array = []
-## True while the pause menu is open (Core's pause menu link sets it). Overlays
+## True while the pause menu is open (Mod API's pause menu link sets it). Overlays
 ## that mods draw in the screen corners hide while it is, so they don't cover
 ## its buttons or the Gold counter.
 var pause_menu_open := false
@@ -520,7 +520,7 @@ var _exclusive := ""
 
 
 ## A button in the pause menu, after Customization (sorted by order, then load
-## order; Core's "Mods" button comes last). Pressing it calls callable; a
+## order; Mod API's "Mods" button comes last). Pressing it calls callable; a
 ## callable that takes one argument gets the pause menu (to close it:
 ## menu.change_pause()). shown (optional, no arguments, returns a bool) is
 ## asked each time the menu opens: false hides the button there.
@@ -542,7 +542,7 @@ func register_respawn_handler(mod_id: String, obj: Object, priority: int = 0) ->
 	note_hook(mod_id, "respawn_handler")
 
 
-## Core's level_base replacement asks this on every respawn.
+## Mod API's level_base replacement asks this on every respawn.
 func place_on_respawn(level: Node, player: Node, camera) -> bool:
 	for h in _respawn_handlers:
 		var o = h["obj"]
@@ -581,7 +581,7 @@ func register_board_provider(provider: Object) -> void:
 ## name_<suffix>.
 func claim_local_boards(prefixes: Array) -> void:
 	if _local_boards == null:
-		_local_boards = preload("res://sfmods/core/local_boards.gd").new()
+		_local_boards = preload("res://sfmods/modapi/local_boards.gd").new()
 		_local_boards.name = "LocalBoards"
 		add_child(_local_boards)
 		register_board_provider(_local_boards)
@@ -615,15 +615,15 @@ func my_steam_id() -> int:
 	return int(Steam.getSteamID())
 
 
-# --- events Core's own game-script changes send (3.2) -------------------------------
+# --- events Mod API's own game-script changes send (3.2) -------------------------------
 
-## Core's level_base.gd / level.gd replacements, at the end of _ready.
+## Mod API's level_base.gd / level.gd replacements, at the end of _ready.
 func notify_level_loaded(level: Node) -> void:
 	guard_paid_dlc()
 	level_loaded.emit(level)
 
 
-## Core's level_base.gd replacement, at the end of _on_player_respawn.
+## Mod API's level_base.gd replacement, at the end of _on_player_respawn.
 func notify_player_respawned(level: Node, player: Node) -> void:
 	player_respawned.emit(level, player)
 
@@ -642,7 +642,7 @@ func _on_scene_changed(cs: Node) -> void:
 
 
 # --- the paid-DLC guard (3.7) --------------------------------------------------------
-# Mods must not unlock paid DLC. Core puts the real ownership back on every
+# Mods must not unlock paid DLC. Mod API puts the real ownership back on every
 # scene change and right before level_loaded. Ownership is read once Steam is
 # up, through the game's own GlobalSteam checks (Steam reads, never gated).
 # Mods can't extend steam.gd, so they can't fake the answer.
@@ -794,7 +794,7 @@ func _send_report() -> void:
 
 
 func _report_info() -> Dictionary:
-	var info := {"core": VERSION, "api": API}
+	var info := {"modapi": VERSION, "api": API}
 	info["steam_running"] = bool(Steam.isSteamRunning())
 	info["steam_id"] = str(Steam.getSteamID())
 	var gs = get_node_or_null("/root/GlobalSteam")

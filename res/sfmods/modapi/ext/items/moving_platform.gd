@@ -7,7 +7,7 @@
 # if the Steam build changed one of them, the loader reports it as drift.
 extends "res://items/moving_platform.gd"
 
-const TASInputRecord = preload("res://sfmods/core/tas_actions.gd")
+const TASInputRecord = preload("res://sfmods/modapi/tas_actions.gd")
 
 var _le_reverse := false    # CUSTOM BUILD: see _physics_process
 
@@ -34,18 +34,18 @@ func _ready():
 		if cs2 is CollisionShape2D:
 			cs2.rotation = PI
 	set_texture()
-	# Core: the game's rule (unlocked after a reunion).
+	# Mod API: the game's rule (unlocked after a reunion).
 	reset_unlocked = stats.calc_total_reunions() > 0
 	add_to_group("tas_moving_platform")
 
 func _input(event):
-	if SFCore.input_active():
+	if ModAPI.input_active():
 		return
 	if (event.is_action("reset_platforms") || event.is_action("controller_reset_platforms")) and movable and reset_unlocked:
 		time = 0.0
 
 func _physics_process(delta):
-	if SFCore.input_active() and movable and SFCore.action_just_pressed("reset_platforms"):
+	if ModAPI.input_active() and movable and ModAPI.action_just_pressed("reset_platforms"):
 		time = 0.0
 	# CUSTOM BUILD: le_reverse (level editor) runs the loop the other way.
 	time = fposmod(time + (-1.0 if _le_reverse else 1.0) * delta / phase_time, 1.0)

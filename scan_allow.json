@@ -1,9 +1,9 @@
 [
-  { "key": "dlc:sfmods/core/sf_core.gd:*", "by": "frogorian", "why": "Core's paid-DLC guard (SPEC 3.7) reads ownership and locks these keys." },
-  { "key": "dlc.gold:sfmods/core/sf_core.gd:*", "by": "frogorian", "why": "The paid-DLC guard locks the Supporter DLC's gold armour (SPEC 3.7)." },
-  { "key": "dlc:levels/level.gd:*", "by": "frogorian", "why": "The game's own level.gd (Core's full replacement) sets up the DLC door." },
-  { "key": "class_name:levels/level.gd:*", "by": "frogorian", "why": "Core's full replacement keeps the game's own class_name Level (SPEC 2.5)." },
-  { "key": "class_name:levels/level_base.gd:*", "by": "frogorian", "why": "Core's full replacement keeps the game's own class_name LevelBase (SPEC 2.5)." },
-  { "key": "sfboot:sfmods/core/*", "by": "frogorian", "why": "Core is the loader's half: it talks to SFBoot (report, blocked Steam calls)." },
-  { "key": "engine:sfmods/core/*", "by": "frogorian", "why": "Core reads Engine.get_meta(\"sfboot\") to find the loader." }
+  { "key": "dlc:sfmods/modapi/mod_api.gd:*", "by": "frogorian", "why": "Mod API's paid-DLC guard (SPEC 3.7) reads ownership and locks these keys." },
+  { "key": "dlc.gold:sfmods/modapi/mod_api.gd:*", "by": "frogorian", "why": "The paid-DLC guard locks the Supporter DLC's gold armour (SPEC 3.7)." },
+  { "key": "dlc:levels/level.gd:*", "by": "frogorian", "why": "The game's own level.gd (Mod API's full replacement) sets up the DLC door." },
+  { "key": "class_name:levels/level.gd:*", "by": "frogorian", "why": "Mod API's full replacement keeps the game's own class_name Level (SPEC 2.5)." },
+  { "key": "class_name:levels/level_base.gd:*", "by": "frogorian", "why": "Mod API's full replacement keeps the game's own class_name LevelBase (SPEC 2.5)." },
+  { "key": "sfboot:sfmods/modapi/*", "by": "frogorian", "why": "Mod API is the loader's half: it talks to SFBoot (report, blocked Steam calls)." },
+  { "key": "engine:sfmods/modapi/*", "by": "frogorian", "why": "Mod API reads Engine.get_meta(\"sfboot\") to find the loader." }
 ]

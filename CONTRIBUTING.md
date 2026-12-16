@@ -11,6 +11,6 @@ change, how review works, commit style, and how to test in the game safely
   public issue.
 
 In short: open an issue for anything big, send a pull request, run
-`.\sfmod.ps1 check core` in `sf-sdk` first, and say how you tested it. Don't
+`.\sfmod.ps1 check modapi` in `sf-sdk` first, and say how you tested it. Don't
 change the version (it stays `1.0.0` until the public release); add notes
 under `## 1.0.0` in `CHANGELOG.md`. Frogorian reviews and merges.

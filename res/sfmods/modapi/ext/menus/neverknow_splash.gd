@@ -19,7 +19,7 @@ func start():
 
 		stats.validate_name_color()
 
-		# Core: no auto-connect while modded (multiplayer is off). Hand-merged 2026-12-06:
+		# Mod API: no auto-connect while modded (multiplayer is off). Hand-merged 2026-12-06:
 		# the game's 3.000.009 start() without its GlobalSteam.auto_online_connect() call.
 		stats["save_data"]["stats"]["Power On Count"] += 1
 		await SaveAndLoad.save_all()
@@ -27,10 +27,10 @@ func start():
 
 		check_dlc()
 
-# Core: the demo's save (for the demo achievement) is read from the real save
-# folder when the launch plays on the real save (SFCore.game_save_dir()).
+# Mod API: the demo's save (for the demo achievement) is read from the real save
+# folder when the launch plays on the real save (ModAPI.game_save_dir()).
 func load_data_from_file():
-	var real: String = SFCore.game_save_dir()
+	var real: String = ModAPI.game_save_dir()
 	if real == "":
 		return super()
 	var path: = real.path_join(str(GlobalSteam.logged_in_id)).path_join("save_data.dat")

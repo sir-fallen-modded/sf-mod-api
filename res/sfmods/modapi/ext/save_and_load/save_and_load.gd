@@ -9,13 +9,13 @@ extends "res://save_and_load/save_and_load.gd"
 
 
 
-# Core: user:// is the mods' data folder (SirFallenModded). The game's own save
+# Mod API: user:// is the mods' data folder (SirFallenModded). The game's own save
 # and settings are the player's real ones in %APPDATA%\SirFallen when the launch
-# plays on the real save (SFCore.game_save_dir(); "" for an agent's test launch,
+# plays on the real save (ModAPI.game_save_dir(); "" for an agent's test launch,
 # which keeps them in user://).
 func _ready():
 	super()
-	var real: String = SFCore.game_save_dir()
+	var real: String = ModAPI.game_save_dir()
 	if real == "":
 		return
 	var id: = str(GlobalSteam.logged_in_id)
@@ -25,15 +25,15 @@ func _ready():
 	SAVE_DATA_PATH = real.path_join(id).path_join("dev_game_save_data.dat" if dev_mode == true else "game_save_data.dat")
 	BACKUP_SAVE_DATA_PATH = extra.path_join("dev_" if dev_mode == true else "save_")
 
-# Core: no progress is saved while it doesn't count (an assisted run such as TAS
-# or practice, or a Level Editor level: SFCore.progress_counts); SFCore undoes
+# Mod API: no progress is saved while it doesn't count (an assisted run such as TAS
+# or practice, or a Level Editor level: ModAPI.progress_counts); ModAPI undoes
 # what changed when the level is left.
 func update_save_data():
-	if not SFCore.progress_saves_allowed():
+	if not ModAPI.progress_saves_allowed():
 		return
 	await super()
 
-# Core: Level Editor levels' entries ("custom_..." ids) never go into the save.
+# Mod API: Level Editor levels' entries ("custom_..." ids) never go into the save.
 func save_data_to_file(save_data):
 	super(_sf_without_custom(save_data))
 

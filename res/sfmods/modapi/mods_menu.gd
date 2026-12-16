@@ -1,8 +1,8 @@
 extends Control
-## Core: the pause menu's Mods pages. Core's pause menu extension adds a "Mods"
+## Mod API: the pause menu's Mods pages. Mod API's pause menu extension adds a "Mods"
 ## button, makes one of these as a child of the pause menu and calls setup().
 ##
-##   list page    one button per active mod (hidden ones, such as Core, left out)
+##   list page    one button per active mod (hidden ones, such as Mod API, left out)
 ##   mod page     what the mod does and its keys
 ##
 ## The text comes from each mod's own manifest.json:
@@ -13,7 +13,7 @@ extends Control
 ##   }
 ##
 ## A mod with no "help" gets its "description". Same background, font and button
-## colours as the game's Settings menu. Built in code: Core ships no scenes.
+## colours as the game's Settings menu. Built in code: Mod API ships no scenes.
 
 signal closed
 
