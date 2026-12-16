@@ -124,3 +124,24 @@ func restore_level_run(level) -> bool:
 
 	_apply_level_meta(level, d.get("meta_data", {}))
 	return true
+
+# Core: the custom armour picture is the player's, in the real save folder
+# (SFCore.game_save_dir()) when the launch plays on the real save.
+func check_custom_texture():
+	var real: String = SFCore.game_save_dir()
+	if real == "":
+		return super()
+	save_data["armors"]["custom"] = false
+	var folder: = real.path_join("custom_player_texture")
+	var path: = folder.path_join("custom_player_texture.png")
+	if not DirAccess.dir_exists_absolute(folder):
+		DirAccess.make_dir_recursive_absolute(folder)
+		return false
+	if not FileAccess.file_exists(path):
+		return false
+	var custom_image = Image.load_from_file(path)
+	var custom_texture = ImageTexture.create_from_image(custom_image)
+	var custom_armor = preload("res://cosmetic_resources/armor/custom_armor.tres")
+	custom_armor.armor_texture = custom_texture
+	save_data["armors"]["custom"] = true
+	return true

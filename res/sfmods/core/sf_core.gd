@@ -59,6 +59,7 @@ var _server := ""
 var _names := {}         # int id -> display name
 var _providers: Array = []
 var _assisted := false
+var _progress_snapshot = null    # Stats.save_data when this scene's run became assisted
 var _assist_scene := 0
 var _save_ready_sent := false
 var _registrations := {}     # mod id -> [hook names]
@@ -395,6 +396,53 @@ func _assist_now() -> bool:
 	return st != null and _yes(st.get("dev_mode"))
 
 
+# --- the real save -----------------------------------------------------------------
+# Modded play uses the player's real save (%APPDATA%\SirFallen): progress and
+# unlocks count, achievements and stats reach Steam (the loader's gate), and
+# leaderboards stay blocked. user:// is the mods' own data folder; the save and
+# settings paths are moved to the real folder by Core's SaveAndLoad link.
+
+## The real save folder (absolute), or "" when the game's save stays in user://
+## (an agent's test launch).
+func game_save_dir() -> String:
+	if _boot != null and _boot.has_method("game_save_dir"):
+		return str(_boot.call("game_save_dir"))
+	return ""
+
+
+## Progress is saved, except during an assisted run (TAS, practice, teleport, dev
+## mode: run_assisted). What such a run changed is undone when its level is left.
+func progress_saves_allowed() -> bool:
+	return not run_assisted()
+
+
+func _snapshot_progress() -> void:
+	var st = get_node_or_null("/root/Stats")
+	var sd = st.get("save_data") if st != null else null
+	_progress_snapshot = sd.duplicate(true) if sd is Dictionary else null
+
+
+func _undo_assisted_progress() -> void:
+	if _progress_snapshot == null:
+		return
+	var st = get_node_or_null("/root/Stats")
+	var sd = st.get("save_data") if st != null else null
+	if sd is Dictionary:
+		_copy_into(sd, _progress_snapshot)   # in place: the game holds references into it
+	_progress_snapshot = null
+
+
+static func _copy_into(dst: Dictionary, src: Dictionary) -> void:
+	for k in dst.keys():
+		if not src.has(k):
+			dst.erase(k)
+	for k in src:
+		if dst.get(k) is Dictionary and src[k] is Dictionary:
+			_copy_into(dst[k], src[k])
+		else:
+			dst[k] = src[k]
+
+
 ## A mode owns the keyboard now: the game's shortcuts (Ctrl+R) stand down.
 func modes_own_keyboard() -> bool:
 	for m in _modes:
@@ -697,11 +745,13 @@ func _physics_process(_delta: float) -> void:
 	var id: int = cs.get_instance_id() if cs != null else 0
 	if id != _assist_scene:
 		_assist_scene = id
+		_undo_assisted_progress()
 		_assisted = false
 		_mark_modded_title(cs)
 		_on_scene_changed(cs)
 	if not _assisted and _assist_now():
 		_assisted = true
+		_snapshot_progress()
 
 
 # --- report -----------------------------------------------------------------------

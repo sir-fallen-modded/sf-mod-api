@@ -26,3 +26,17 @@ func start():
 		await check_achievements()
 
 		check_dlc()
+
+# Core: the demo's save (for the demo achievement) is read from the real save
+# folder when the launch plays on the real save (SFCore.game_save_dir()).
+func load_data_from_file():
+	var real: String = SFCore.game_save_dir()
+	if real == "":
+		return super()
+	var path: = real.path_join(str(GlobalSteam.logged_in_id)).path_join("save_data.dat")
+	if not FileAccess.file_exists(path):
+		return false
+	var file = FileAccess.open(path, FileAccess.READ)
+	var demo_data = file.get_var()
+	file.close()
+	return demo_data if demo_data else false

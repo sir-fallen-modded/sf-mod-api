@@ -455,7 +455,8 @@
       "script": "res://sfmods/core/ext/singletons/stats.gd",
       "overrides": [
         "save_level_run",
-        "restore_level_run"
+        "restore_level_run",
+        "check_custom_texture"
       ],
       "vanilla_methods": [
         "_apply_level_meta",
@@ -919,7 +920,8 @@
       "target": "res://menus/neverknow_splash.gd",
       "script": "res://sfmods/core/ext/menus/neverknow_splash.gd",
       "overrides": [
-        "start"
+        "start",
+        "load_data_from_file"
       ],
       "vanilla_methods": [
         "_on_easter_egg_button_pressed",
@@ -1026,6 +1028,30 @@
         "first_control",
         "focus"
       ]
+    },
+    {
+      "target": "res://save_and_load/save_and_load.gd",
+      "script": "res://sfmods/core/ext/save_and_load/save_and_load.gd",
+      "overrides": [
+        "_ready",
+        "update_save_data"
+      ],
+      "vanilla_methods": [
+        "_ready",
+        "check_backups",
+        "check_old_data",
+        "load_data",
+        "load_data_from_file",
+        "load_dictionary",
+        "load_settings",
+        "save_all",
+        "save_data_to_backup",
+        "save_data_to_file",
+        "update_data",
+        "update_save_data",
+        "update_settings"
+      ],
+      "autoload": "SaveAndLoad"
     }
   ]
 }
