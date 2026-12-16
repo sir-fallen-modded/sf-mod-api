@@ -27,9 +27,9 @@ engine is in the Uncapped FPS mod now). `items/le_ball_top.gd` ships in Mod API.
 - [ ] Pause menu: Customization, TAS, Level Editor, Mods.
 - [ ] `sf_report.json` `warnings`: none about hooks a manifest doesn't list.
 
-### C3. A mod made for the old Mod API (UNTESTED, optional)
+### C3. A mod made for the old Core (before Mod API) (UNTESTED, optional)
 - [ ] Add a friends-test (v1) mod zip as a local mod. The game still starts;
-      `warnings` says it "is made for the old Mod API (sf_api 1)".
+      `warnings` says it "is made for the old Core (before Mod API) (sf_api 1)".
 
 ### C4. Jumpable cannonball (UNTESTED)
 - [ ] In a level editor level, a cannon set to jumpable fires blue balls you

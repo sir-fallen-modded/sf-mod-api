@@ -10,7 +10,7 @@
 - Paid-DLC guard: Phoenix DLC, its door and the gold armour go back to what Steam says this account owns.
 - Wave 2 (Frogorian's mods on the SF API): the stub autoloads (`TASManager`,
   `PracticeMode`, `SFUncappedFps`), `v1_bridge.gd` and `subtick.gd` are gone.
-  The sub-tick engine lives in the Uncapped FPS mod. A mod made for the old Mod API
+  The sub-tick engine lives in the Uncapped FPS mod. A mod made for the old Core (before Mod API)
   still loads, with a report warning that it registers nothing.
 - `items/le_ball_top.gd` (the jumpable cannonball's top) ships in Mod API now, next
   to the cannonball code that loads it (it was in the Level Editor mod).

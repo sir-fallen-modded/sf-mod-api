@@ -114,7 +114,7 @@ func _after_autoloads() -> void:
 	# hooks don't reach them.
 	for m in _mod_list:
 		if int(m.get("manifest", 1)) < 2 and str(m.get("type", "code")) == "code" and str(m.get("id", "")) != "modapi":
-			_warn("%s is made for the old Mod API (sf_api 1): it registers nothing with the SF API" % str(m.get("id", "")))
+			_warn("%s is made for the old Core (before Mod API) (sf_api 1): it registers nothing with the SF API" % str(m.get("id", "")))
 
 
 # --- mods and config (3.1) ------------------------------------------------------
