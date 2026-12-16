@@ -44,7 +44,9 @@ func _sf_without_custom(save_data):
 	if not (save_data is Dictionary):
 		return save_data
 	var out: Dictionary = save_data.duplicate(false)
-	for group in ["challenge_data", "level_data"]:
+	# the save's parts keyed by level (stats.levels_completed() counts the first two;
+	# level_runs holds where you were in a level)
+	for group in ["challenge_data", "level_data", "level_runs"]:
 		if out.get(group) is Dictionary:
 			var g: Dictionary = out[group].duplicate(false)
 			for k in g.keys():
