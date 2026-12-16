@@ -9,7 +9,7 @@
     "Frogorian"
   ],
   "licence": "MIT",
-  "source": "https://github.com/sir-fallen-mods/modapi",
+  "source": "https://github.com/sir-fallen-modded/sf-mod-api",
   "sf_api": 2,
   "hidden": true,
   "required": true,

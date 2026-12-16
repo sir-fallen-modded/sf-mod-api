@@ -1,10 +1,10 @@
 # Sir Fallen Mod API
 
 The part of Sir Fallen modding that every mod builds on. Always on, hidden in
-the manager, and shipped inside the [mod manager](../../sf-mod-manager/README.md)
+the manager, and shipped inside the [mod manager](https://github.com/sir-fallen-modded/sf-mod-manager/blob/main/README.md)
 (it is never in the mod list and can't be added from a file).
 
-Repo: `https://github.com/<org>/core` (TODO: org name).
+Repo: https://github.com/sir-fallen-modded/sf-mod-api
 
 **Permission:** Mod API contains changes to Sir Fallen's own scripts, and two of
 them whole (`levels/level_base.gd`, `levels/level.gd`). The developer of Sir
@@ -16,7 +16,7 @@ Fallen gave permission to publish them here.
   providers, the player tick owner, modes and assisted runs, pause-menu buttons,
   respawn handlers, settings rows, exclusive screens, leaderboard providers,
   claims and reserved actions. Mods use it instead of patching the same spots.
-  Details: [sf-sdk/DESIGN.md](../../sf-sdk/DESIGN.md) and SPEC section 3.
+  Details: [sf-sdk/DESIGN.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/DESIGN.md) and SPEC section 3.
 - **Shared game-script changes** from the level editor fork, as links at the
   bottom of every chain (`res/sfmods/modapi/ext/`, generated).
 - **Bhop Fix, built in.** A quick tap of jump always gives a short jump, even
@@ -63,8 +63,8 @@ To change a generated file, change `sf-sdk/tools/convert_rules.json` (or
 
 Test in the game through a `next` edition manager. Modded play has its own save
 (see "Testing in the game safely" in
-[sf-sdk/CONTRIBUTING.md](../../sf-sdk/CONTRIBUTING.md)). Steps:
-[sf-sdk/TEST_PLAN.md](../../sf-sdk/TEST_PLAN.md).
+[sf-sdk/CONTRIBUTING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/CONTRIBUTING.md)). Steps:
+[sf-sdk/TEST_PLAN.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/TEST_PLAN.md).
 
 ## Status
 
@@ -78,7 +78,7 @@ the public release.
 
 [CONTRIBUTING.md](CONTRIBUTING.md). Changes to Mod API's safety parts (Steam
 gate routing, paid-DLC guard) get the closest review. Mod rules:
-[MOD_RULES.md](../../sf-mod-manager/index/MOD_RULES.md).
+[MOD_RULES.md](https://github.com/sir-fallen-modded/sf-mod-manager/blob/main/index/MOD_RULES.md).
 
 ## Licence
 
