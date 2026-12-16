@@ -21,7 +21,7 @@ func _ready():
 	if has_meta("le_on_path"):
 		pivot -= Vector2(cos(TAU * phase_offset) * distance.x, 0.0)
 	set_texture()
-	# Core: the game's rule. Unlock Everything adds its own link that unlocks it.
+	# Core: the game's rule (unlocked after a reunion).
 	reset_unlocked = stats.calc_total_reunions() > 0
 	add_to_group("tas_moving_platform")
 

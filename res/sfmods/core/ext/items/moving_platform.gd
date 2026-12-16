@@ -34,7 +34,7 @@ func _ready():
 		if cs2 is CollisionShape2D:
 			cs2.rotation = PI
 	set_texture()
-	# Core: the game's rule. Unlock Everything adds its own link that unlocks it.
+	# Core: the game's rule (unlocked after a reunion).
 	reset_unlocked = stats.calc_total_reunions() > 0
 	add_to_group("tas_moving_platform")
 
