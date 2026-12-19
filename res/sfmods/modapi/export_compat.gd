@@ -10,7 +10,7 @@ extends RefCounted
 ##   ExportCompat.override_parents(path) parents of nodes a scene overrides inside instances
 ##   ExportCompat.script_constants(sc)   a script's constants, its base scripts' too
 
-const LEVELS_JSON := "res://sfmods/modapi/game_levels.json"   # made by `sfmod convert` from the decompile
+const LEVELS_JSON := "res://sfmods/modapi/game_levels.json"   # made by `sfmod modapi-update` from the decompile
 
 static var _names = null
 
