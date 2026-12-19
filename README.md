@@ -51,7 +51,7 @@ manager, so a Mod API change reaches players as a manager release.
 
 Edit the files in `res/` directly. `game_version.txt` is the game version
 they are built against; after a game update `modapi-update` merges the
-update in (sf-sdk README, "Maintaining Mod API").
+update in ([sf-sdk docs/MAINTAINING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/docs/MAINTAINING.md)).
 
 Test in the game through the manager. Modded play uses your real save (see
 "Testing in the game safely" in [sf-sdk/CONTRIBUTING.md](https://github.com/sir-fallen-modded/sf-sdk/blob/main/CONTRIBUTING.md)).

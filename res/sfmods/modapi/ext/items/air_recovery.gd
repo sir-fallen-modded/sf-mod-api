@@ -2,7 +2,7 @@
 # and adds its own. Ordinary source: edit it, then run `sfmod modapi-update`
 # (sf-sdk) to update the manifest. Overridden functions hold the game's code from the
 # version in game_version.txt; after a game update, `modapi-update` merges the
-# game's changes in (sf-sdk README, "Maintaining Mod API").
+# game's changes in (sf-sdk docs/MAINTAINING.md).
 extends "res://items/air_recovery.gd"
 
 # CUSTOM BUILD: how a used jump orb comes back, set in the level editor.

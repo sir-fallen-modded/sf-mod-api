@@ -2,7 +2,7 @@
 # and adds its own. Ordinary source: edit it, then run `sfmod modapi-update`
 # (sf-sdk) to update the manifest. Overridden functions hold the game's code from the
 # version in game_version.txt; after a game update, `modapi-update` merges the
-# game's changes in (sf-sdk README, "Maintaining Mod API").
+# game's changes in (sf-sdk docs/MAINTAINING.md).
 extends "res://menus/leaderboards/leaderboard.gd"
 
 # CUSTOM BUILD: see _ready. The next results replace the list, not add to it.
