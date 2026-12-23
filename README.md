@@ -43,7 +43,7 @@ From `../../sf-sdk` (see its README for setup):
 ```powershell
 .\sfmod.ps1 modapi-update    # maintainers (needs the decompile): extension list, game updates
 .\sfmod.ps1 check modapi
-.\sfmod.ps1 build modapi       # dist\modapi-1.0.0.zip
+.\sfmod.ps1 build modapi       # dist\modapi-1.1.0.zip
 ```
 
 Then, in `../../sf-mod-manager`: `npm run sync-sdk`. Mod API travels inside the
