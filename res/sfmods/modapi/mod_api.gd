@@ -27,7 +27,7 @@ extends Node
 ## Always on, whatever mods do: the paid-DLC guard (guard_paid_dlc). Nothing in
 ## here writes to Steam; the loader's gate stops Steam writes anyway.
 
-const VERSION := "1.0.0"
+const VERSION := "1.1.0"
 ## The SF API level. Matches sf_api in Mod API's manifest; a mod needing more is refused.
 const API := 2
 ## Paid DLC (SPEC 3.7). The gold armour is the Supporter DLC's (the game's
