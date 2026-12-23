@@ -2,7 +2,7 @@
   "manifest": 2,
   "id": "modapi",
   "name": "Sir Fallen Mod API",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "code",
   "description": "Always on. The SF API every mod uses, the game-script changes every mod shares (from the level editor fork), the Bhop Fix (built in), the paid-DLC guard, the pause menu's Mods pages and leaderboard routing.",
   "authors": [
@@ -716,7 +716,8 @@
       "overrides": [
         "_ready",
         "_input",
-        "_physics_process"
+        "_physics_process",
+        "set_texture"
       ],
       "vanilla_methods": [
         "_draw",

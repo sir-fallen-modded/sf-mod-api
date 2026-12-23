@@ -23,6 +23,12 @@ func _ready():
 	reset_unlocked = stats.calc_total_reunions() > 0
 	add_to_group("tas_moving_platform")
 
+# CUSTOM BUILD: a style past the end of textures (the level editor used to
+# offer all five moving platform styles; this platform has one picture) keeps
+# the first picture instead of none, and doesn't stop _ready() half way.
+func set_texture():
+	sprite.texture = textures[clampi(int(texture_index), 0, textures.size() - 1)]
+
 func _input(event):
 	if ModAPI.input_active():
 		return

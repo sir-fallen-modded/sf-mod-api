@@ -1,5 +1,12 @@
 # Sir Fallen Mod API
 
+## 1.1.0
+- Cannon (editor levels): `shoot_min`, `shoot_max`, `speed_min` and `speed_max` set the ranges of the random time between shots and ball speed. The defaults are the game's own.
+- Jumpable cannonballs work: the ball gets Mod API's script even though the game's cannon preloads its scene. They are dark blue, the top bounces the knight about as high as a double jump, and the sides and bottom kill.
+- Cannonballs in editor levels go away at the edge of the camera room they were fired in.
+- Moving Slope Platform: a style the platform doesn't have shows its first picture instead of nothing.
+- The full replacements (`level.gd`, `level_base.gd`) keep the marker text the loader checks for.
+
 ## 1.0.0
 - Pause menu: mods' buttons can be hidden per level (`add_pause_button(..., shown)`); a long button list moves closer together, or the Helpful Guide box moves to the bottom right, so "Quit Game" is never under it. `ModAPI.pause_menu_open` lets overlays hide while the menu is open.
 - First release: the level editor build's game-script changes as extensions, the TAS/practice stand-ins, flags, the pause menu's Mods pages and leaderboard routing.
